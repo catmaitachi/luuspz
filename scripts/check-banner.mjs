@@ -1398,6 +1398,43 @@ await secao('projetar', async (teste) => {
     assert.equal(retanguloDe([[0, 0, 1], [0.2, 0.2, -1]], 800, 600), null));
 });
 
+await secao('quad', async (teste) => {
+  const { ordenarQuad, matrizDoQuad } = await carregar('src/motor3d/projetar.ts');
+  const perto = (a, b, eps, msg) => assert.ok(Math.abs(a - b) < eps, `${msg}: ${a} contra ${b}`);
+  /** aplica um matrix3d (16 números, coluna a coluna) a (x, y, 0, 1) e divide por w */
+  const aplicar = (css, [x, y]) => {
+    const m = css.slice('matrix3d('.length, -1).split(',').map(Number);
+    const w = m[3] * x + m[7] * y + m[15];
+    return [(m[0] * x + m[4] * y + m[12]) / w, (m[1] * x + m[5] * y + m[13]) / w];
+  };
+  teste('ordenarQuad: cima-esquerda, cima-direita, baixo-direita, baixo-esquerda', () =>
+    assert.deepEqual(ordenarQuad([[10, 0], [0, 0], [0, 10], [10, 10]]), [[0, 0], [10, 0], [10, 10], [0, 10]]));
+  teste('ordenarQuad: um trapézio girado começa no de menor x + y e segue no sentido horário', () => {
+    const r = ordenarQuad([[95, 70], [12, 2], [100, 18], [0, 55]]);
+    assert.deepEqual(r, [[12, 2], [100, 18], [95, 70], [0, 55]]);
+  });
+  teste('matrizDoQuad: o próprio retângulo dá a identidade', () => {
+    const m = matrizDoQuad(100, 50, [[0, 0], [100, 0], [100, 50], [0, 50]]).slice(9, -1).split(',').map(Number);
+    [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1].forEach((v, i) => perto(m[i], v, 1e-9, `m[${i}]`));
+  });
+  teste('matrizDoQuad: deslocado, só a translação muda', () => {
+    const m = matrizDoQuad(100, 50, [[20, 30], [120, 30], [120, 80], [20, 80]]).slice(9, -1).split(',').map(Number);
+    perto(m[12], 20, 1e-9, 'm41');
+    perto(m[13], 30, 1e-9, 'm42');
+    perto(m[0], 1, 1e-9, 'm11');
+    perto(m[5], 1, 1e-9, 'm22');
+  });
+  teste('matrizDoQuad: num trapézio, cada canto do retângulo vai ao canto alvo', () => {
+    const alvo = [[0, 0], [100, 10], [90, 60], [5, 50]];
+    const css = matrizDoQuad(200, 100, alvo);
+    [[0, 0], [200, 0], [200, 100], [0, 100]].forEach((c, i) => {
+      const [x, y] = aplicar(css, c);
+      perto(x, alvo[i][0], 1e-6, `canto ${i} x`);
+      perto(y, alvo[i][1], 1e-6, `canto ${i} y`);
+    });
+  });
+});
+
 await secao('motor3d isolado', async (teste) => {
   const { readdirSync, readFileSync } = await import('node:fs');
   for (const f of readdirSync('src/motor3d').filter((f) => f.endsWith('.ts'))) {

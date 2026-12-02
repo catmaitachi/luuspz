@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { DESTAQUES, PROJETOS } from '~/content';
+import { PalcoSetup, type QualTela } from '~/scene/Setup';
 import type { Projetos, Repositorio } from '~/data/types';
 import { useRemoto } from '~/hooks/useRemoto';
 import { useT } from '~/i18n/useLanguage';
@@ -70,6 +72,13 @@ export function ProjectsSection({ ativo, indice }: SectionProps) {
   // repositório não muda enquanto alguém olha para ele: busca uma vez por entrada, sem repetir
   const remoto = useRemoto<Projetos>(CAMINHO, ativo && escolhidos);
   const { sessao, gavetas } = separar(remoto.estado === 'pronto' ? remoto.dados.repositorios : []);
+  // PROVISÓRIO (Tarefa 4 do plano do setup): o palco com conteúdo de teste, para conferir o encaixe
+  const [perto, setPerto] = useState<QualTela | null>(null);
+  const teste = (rotulo: string) => (
+    <div style={{ boxSizing: 'border-box', width: '100%', height: '100%', border: '1px solid #fff', display: 'grid', placeItems: 'center', font: '40px monospace', color: '#fff' }}>
+      {rotulo}
+    </div>
+  );
 
   return (
     <section className={`${comum.secao} ${comum.rolavel} ${styles.secao}`} aria-label={t.nav.projetos}>
@@ -111,6 +120,15 @@ export function ProjectsSection({ ativo, indice }: SectionProps) {
             ) : null}
           </div>
         )}
+        <button type="button" onClick={() => setPerto(null)}>voltar ao setup (provisório)</button>
+        <PalcoSetup
+          ativo={ativo}
+          perto={perto}
+          aoPerto={setPerto}
+          nomes={{ projeto: 'tela 1', estatisticas: 'tela 2' }}
+          projeto={teste('TELA 1 · 1280×720')}
+          estatisticas={teste('TELA 2 · 640×360')}
+        />
       </div>
     </section>
   );

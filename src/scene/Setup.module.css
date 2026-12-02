@@ -1,0 +1,133 @@
+/**
+ * O palco do setup (ver `Setup.tsx`): a cena na altura da tela, e as duas telas por cima, cada uma na
+ * caixa fixa dela, levadas ao monitor por `matrix3d` (escrito direto no estilo pelo motor). O transform
+ * nasce no canto de cima à esquerda do palco, que é a origem dos cantos que o motor mede.
+ */
+.palco {
+  position: relative;
+  overflow: clip;
+}
+
+.vista {
+  position: relative;
+  height: 100svh;
+}
+
+/* entra só quando a cena montou, compilou e desenhou um quadro oculto: o motor sobe a opacidade */
+.cena {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-saida);
+}
+
+.tela {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--tela-l);
+  height: var(--tela-a);
+  overflow: hidden;
+  background: #000;
+  transform-origin: 0 0;
+  visibility: hidden;
+  /* no setup as telas são para ver: quem recebe o clique é o palco, que aproxima */
+  pointer-events: none;
+}
+
+/* as telas só aparecem com a cena pronta, e vêm da profundidade (o transform é do motor: aqui só a luz) */
+.palco[data-estado='3d'] .tela {
+  visibility: visible;
+  animation: acende 0.9s var(--ease-entrada) backwards;
+}
+
+@keyframes acende {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
+/* de perto, a tela escolhida recebe o ponteiro: o site rola e clica */
+.palco[data-perto='projeto'] .tela[data-tela='projeto'],
+.palco[data-perto='estatisticas'] .tela[data-tela='estatisticas'] {
+  pointer-events: auto;
+}
+
+/* no retrato a tela 2 sai da cena e vem embaixo, plana */
+.palco[data-retrato] .tela[data-tela='estatisticas'],
+.palco[data-estado='plano'] .tela {
+  position: relative;
+  width: auto;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--linha);
+  visibility: visible;
+  pointer-events: auto;
+  animation: none;
+}
+
+.palco[data-retrato] .tela[data-tela='estatisticas'] {
+  margin: 0 var(--hud-borda);
+}
+
+/* sem 3D: as duas telas como quadros, lado a lado (empilhadas no retrato) */
+.palco[data-estado='plano'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding-inline: var(--hud-borda);
+}
+
+.palco[data-estado='plano'][data-retrato] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.palco[data-estado='plano'] .vista {
+  display: none;
+}
+
+.palco[data-estado='plano'][data-retrato] .tela[data-tela='estatisticas'] {
+  margin: 0;
+}
+
+/* o crédito do modelo apontado (switch do menu de opções ligado), junto do ponteiro */
+.rotulo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 18px 0 0 14px;
+  padding: 6px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 2px;
+  background: #000;
+  color: var(--tx-forte);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-align: left;
+  hyphens: manual;
+  pointer-events: none;
+}
+
+.rotulo[hidden] {
+  display: none;
+}
+
+.rotulo[data-esquerda] {
+  margin-left: 0;
+  transform: translateX(calc(-100% - 14px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palco[data-estado='3d'] .tela {
+    animation: none;
+  }
+
+  .cena {
+    transition: none;
+  }
+}

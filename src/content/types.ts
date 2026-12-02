@@ -428,6 +428,8 @@ export interface Dictionary {
   /** o rodapé 3D da Identidade: o aviso que fica no lugar dele na faixa 0 da qualidade (ver `Rodape`) */
   rodape: { pesado: string };
   a11y: {
+    /** a cena 3D do setup da Trajetória, que é desenho (`role="img"`) */
+    setup: string;
     /** a cena 3D do rodapé da Identidade, que é desenho (`role="img"`) */
     rodape: string;
     secoes: string;

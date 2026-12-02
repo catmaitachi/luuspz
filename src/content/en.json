@@ -351,6 +351,7 @@
 
   "rodape": { "pesado": "The next section needs more processing power." },
   "a11y": {
+    "setup": "A desk with two monitors and a computer, drawn in lines of light",
     "rodape": "A car parked on the shoulder of a desert road at night, with a lit gas station behind it",
     "secoes": "Sections",
     "previa": "The {nome} website",

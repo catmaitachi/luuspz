@@ -1435,11 +1435,63 @@ await secao('quad', async (teste) => {
   });
 });
 
+await secao('enquadramento do setup', async (teste) => {
+  const { POSE_APROVADA, poseSetup, posePerto, interpolar, retrato } = await carregar('src/setup/enquadramento.ts');
+  const sub = (a, b) => a.map((v, i) => v - b[i]);
+  const tam = (v) => Math.hypot(...v);
+  const dist = (p) => tam(sub(p.posicao, p.alvo));
+  teste('poseSetup a 1,4 é a pose aprovada', () => assert.deepEqual(poseSetup(1.4), POSE_APROVADA));
+  teste('poseSetup guarda a direção alvo → câmera', () => {
+    for (const a of [0.8, 1, 1.6, 2.4]) {
+      const d0 = sub(POSE_APROVADA.posicao, POSE_APROVADA.alvo);
+      const d = sub(poseSetup(a).posicao, poseSetup(a).alvo);
+      const cos = d.reduce((s, v, i) => s + v * d0[i], 0) / (tam(d) * tam(d0));
+      assert.ok(cos > 0.9999, `aspecto ${a}: cos ${cos}`);
+    }
+  });
+  teste('mais largo não afasta; mais estreito afasta', () => {
+    assert.ok(dist(poseSetup(2)) <= dist(poseSetup(1.4)) + 1e-9);
+    assert.ok(dist(poseSetup(1)) > dist(poseSetup(1.4)));
+  });
+  teste('posePerto: de frente, na normal, olhando o centro', () => {
+    const p = posePerto([1, 2, 3], [0, 0, 1], 0.8, 0.45, 1.6, 44);
+    assert.deepEqual(p.alvo, [1, 2, 3]);
+    assert.deepEqual(sub(p.posicao, p.alvo).slice(0, 2), [0, 0]);
+    assert.ok(p.posicao[2] > 3);
+  });
+  teste('posePerto: uma tela de 0,8 m ocupa ~90% da largura', () => {
+    const fov = 44;
+    const p = posePerto([0, 0, 0], [0, 0, 1], 0.8, 0.45, 1.6, fov);
+    const larguraVista = 2 * dist(p) * Math.tan((fov * Math.PI) / 360) * 1.6;
+    const fracao = 0.8 / larguraVista;
+    assert.ok(fracao > 0.88 && fracao < 0.92, `fração ${fracao}`);
+  });
+  teste('interpolar: as pontas e o meio', () => {
+    const a = { posicao: [0, 0, 0], alvo: [0, 0, -1], fov: 40 };
+    const b = { posicao: [2, 4, 6], alvo: [0, 0, 1], fov: 60 };
+    assert.deepEqual(interpolar(a, b, 0), a);
+    assert.deepEqual(interpolar(a, b, 1), b);
+    assert.deepEqual(interpolar(a, b, 0.5), { posicao: [1, 2, 3], alvo: [0, 0, 0], fov: 50 });
+  });
+  teste('retrato: abaixo de 1', () => {
+    assert.equal(retrato(0.9), true);
+    assert.equal(retrato(1), false);
+  });
+});
+
 await secao('motor3d isolado', async (teste) => {
   const { readdirSync, readFileSync } = await import('node:fs');
   for (const f of readdirSync('src/motor3d').filter((f) => f.endsWith('.ts'))) {
     teste(`${f} não importa o banner`, () =>
       assert.doesNotMatch(readFileSync(`src/motor3d/${f}`, 'utf8'), /from ['"](~\/banner|\.\.\/banner)/));
+  }
+  // a cena do setup só conhece three e o motor: nada de React, banner ou o resto de src/
+  for (const f of readdirSync('src/setup').filter((f) => f.endsWith('.ts'))) {
+    teste(`setup/${f} só importa three e o motor`, () => {
+      for (const [, de] of readFileSync(`src/setup/${f}`, 'utf8').matchAll(/from ['"]([^'"]+)['"]/g)) {
+        assert.ok(/^(three|~\/motor3d\/|\.\/)/.test(de), `importa ${de}`);
+      }
+    });
   }
 });
 

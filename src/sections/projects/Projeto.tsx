@@ -4,7 +4,7 @@ import type { Projetos, Repositorio } from '~/data/types';
 import { useArrowKeys } from '~/hooks/useArrowKeys';
 import { useReducedMotion } from '~/hooks/useReducedMotion';
 import { useT } from '~/i18n/useLanguage';
-import { PalcoSetup, type QualTela } from '~/scene/Setup';
+import { PalcoSetup, type EstadoPalco, type QualTela } from '~/scene/Setup';
 import { qualidade } from '~/scene/qualidade';
 import { EstadoRemoto, type SemDado } from '../EstadoRemoto';
 import comum from '../section.module.css';
@@ -158,7 +158,20 @@ function Links({ repo }: { repo: Repositorio }) {
  * A tela 1: o site do projeto rodando, numa caixa de 1280×720 que o `matrix3d` leva ao monitor (é um
  * monitor de verdade, sem `--zoom`). Pausada, a foto do site com o botão de rodar; esperando, o feixe.
  */
-function TelaProjeto({ repo, rodando, pausado, aoRodar }: { repo: Repositorio; rodando: boolean; pausado: boolean; aoRodar(): void }) {
+function TelaProjeto({
+  repo,
+  rodando,
+  pausado,
+  aoRodar,
+  focavel,
+}: {
+  repo: Repositorio;
+  rodando: boolean;
+  pausado: boolean;
+  aoRodar(): void;
+  /** no setup, de longe, a tela é para ver: o site e o botão saem da tabulação (o leitor de tela continua lendo) */
+  focavel: boolean;
+}) {
   const t = useT();
   const nome = nomeLegivel(repo.nome);
   const site = urlExterna(repo.site ?? '') ?? '';
@@ -174,6 +187,7 @@ function TelaProjeto({ repo, rodando, pausado, aoRodar }: { repo: Repositorio; r
           </span>
           <iframe
             src={site}
+            tabIndex={focavel ? undefined : -1}
             title={format(t.a11y.previa, { nome })}
             // o site é de outro lugar: roda os scripts dele, e nada além
             sandbox="allow-scripts allow-same-origin allow-popups"
@@ -193,7 +207,7 @@ function TelaProjeto({ repo, rodando, pausado, aoRodar }: { repo: Repositorio; r
               e.currentTarget.hidden = true;
             }}
           />
-          <button type="button" className={styles.tocar} onClick={aoRodar}>
+          <button type="button" className={styles.tocar} onClick={aoRodar} tabIndex={focavel ? undefined : -1}>
             <span className={styles.seta} aria-hidden="true" />
             {t.projetos.rodarAoVivo}
           </button>
@@ -265,6 +279,8 @@ export function Canais({ repos, janela, estado, ids, ativo }: CanaisProps) {
   const reduzido = useReducedMotion();
   const [foco, setFoco] = useState(0);
   const [perto, setPerto] = useState<QualTela | null>(null);
+  const [palco, setPalco] = useState<{ estado: EstadoPalco; retrato: boolean }>({ estado: 'carregando', retrato: false });
+  const aoEstado = useCallback((estado: EstadoPalco, retrato: boolean) => setPalco({ estado, retrato }), []);
   /** o que quem visita pediu na mão; `null` deixa a decisão com a máquina */
   const [pedido, setPedido] = useState<boolean | null>(null);
   const [aguenta, setAguenta] = useState(true);
@@ -294,8 +310,9 @@ export function Canais({ repos, janela, estado, ids, ativo }: CanaisProps) {
         ativo={ativo}
         perto={perto}
         aoPerto={setPerto}
+        aoEstado={aoEstado}
         nomes={{ projeto: format(t.a11y.telaProjeto, { nome }), estatisticas: format(t.a11y.telaEstatisticas, { nome }) }}
-        projeto={repo ? <TelaProjeto repo={repo} rodando={rodando} pausado={pausado} aoRodar={() => setPedido(true)} /> : <TelaSemDado estado={estado === 'pronto' ? 'vazio' : estado} />}
+        projeto={repo ? <TelaProjeto repo={repo} rodando={rodando} pausado={pausado} aoRodar={() => setPedido(true)} focavel={palco.estado === 'plano' || perto === 'projeto'} /> : <TelaSemDado estado={estado === 'pronto' ? 'vazio' : estado} />}
         estatisticas={repo && janela ? <TelaEstatisticas repo={repo} janela={janela} /> : <TelaSemDado estado={estado === 'pronto' ? 'vazio' : estado} />}
       />
 
@@ -351,18 +368,17 @@ export function Canais({ repos, janela, estado, ids, ativo }: CanaisProps) {
           ) : (
             <span className={styles.risco} aria-hidden="true" />
           )}
-          {/* o clique na tela é o atalho do mouse; o teclado e o leitor de tela chegam por aqui */}
-          {perto ? (
-            <button type="button" className={styles.link} onClick={() => setPerto(null)}>
-              {t.projetos.voltar}
-            </button>
-          ) : (
-            (['projeto', 'estatisticas'] as const).map((q) => (
-              <button key={q} type="button" className={styles.link} onClick={() => setPerto(q)}>
-                {t.projetos.verDePerto[q]}
-              </button>
-            ))
-          )}
+          {/* o clique na tela é o atalho do mouse; o teclado e o leitor de tela chegam por aqui. Só com a
+              cena (sem 3D não há de perto), e no retrato a tela dos números já está plana embaixo dela */}
+          {palco.estado === '3d'
+            ? (['projeto', 'estatisticas'] as const)
+                .filter((q) => !(palco.retrato && q === 'estatisticas'))
+                .map((q) => (
+                  <button key={q} type="button" className={styles.link} onClick={() => setPerto(q)}>
+                    {t.projetos.verDePerto[q]}
+                  </button>
+                ))
+            : null}
         </div>
       </div>
     </div>

@@ -51,6 +51,8 @@ interface PropsPalco {
   nomes: Record<QualTela, string>;
   perto: QualTela | null;
   aoPerto(tela: QualTela | null): void;
+  /** o estado do palco e se está em pé: quem monta os controles esconde o que não vale ali */
+  aoEstado?(estado: EstadoPalco, retrato: boolean): void;
 }
 
 /**
@@ -61,7 +63,7 @@ interface PropsPalco {
  * Sem 3D (faixa 0 da régua do site, sem WebGL, a cena falhou ou perdeu o contexto) as duas telas viram
  * quadros planos; no retrato, a tela 2 sai da cena e vem embaixo, plana.
  */
-export function PalcoSetup({ ativo, projeto, estatisticas, nomes, perto, aoPerto }: PropsPalco) {
+export function PalcoSetup({ ativo, projeto, estatisticas, nomes, perto, aoPerto, aoEstado }: PropsPalco) {
   const t = useT();
   const reduzido = useReducedMotion();
   const palco = useRef<HTMLDivElement>(null);
@@ -79,6 +81,10 @@ export function PalcoSetup({ ativo, projeto, estatisticas, nomes, perto, aoPerto
   const realce = mouse && !reduzido;
   const ativoRef = useRef(ativo);
   const retratoRef = useRef(retrato);
+  const abertoRef = useRef(false);
+  const voltar = useRef<HTMLButtonElement>(null);
+  /** quem tinha o foco ao aproximar: voltar à mesa o devolve para lá */
+  const origem = useRef<HTMLElement | null>(null);
   const pertoRef = useRef(perto);
   const aoPertoRef = useRef(aoPerto);
   useLayoutEffect(() => {
@@ -89,13 +95,18 @@ export function PalcoSetup({ ativo, projeto, estatisticas, nomes, perto, aoPerto
     retratoRef.current = retrato;
   });
 
-  // plana (sem 3D, ou a tela 2 no retrato), a tela fica no fluxo: o `matrix3d` do motor sai do estilo
+  // plana (sem 3D, ou a tela 2 no retrato), a tela fica no fluxo: o `matrix3d` do motor sai do estilo;
+  // de volta à cena (do retrato para a paisagem), ele volta pelos últimos cantos medidos
   useEffect(() => {
     for (const q of TELAS) {
       const el = camadas.current[q];
-      if (el && (estado === 'plano' || (retrato && q === 'estatisticas'))) el.style.transform = '';
+      const c = cantos.current[q];
+      if (!el) continue;
+      if (estado === 'plano' || (retrato && q === 'estatisticas')) el.style.transform = '';
+      else if (c) el.style.transform = matrizDoQuad(CAIXA[q][0], CAIXA[q][1], c);
     }
-  }, [estado, retrato]);
+    aoEstado?.(estado, retrato);
+  }, [estado, retrato, aoEstado]);
 
   useEffect(() => {
     const m = matchMedia('(max-aspect-ratio: 1/1)');
@@ -148,6 +159,8 @@ export function PalcoSetup({ ativo, projeto, estatisticas, nomes, perto, aoPerto
         });
         if (controle.signal.aborted) return c.destruir();
         cena.current = c;
+        // a lista do menu pode ter aberto antes de a cena chegar
+        if (abertoRef.current && comRealce(reduzido)) c.creditos(true);
         c.pausar(!ativoRef.current);
         c.aproximar(pertoRef.current);
       } catch (e) {
@@ -182,7 +195,14 @@ export function PalcoSetup({ ativo, projeto, estatisticas, nomes, perto, aoPerto
 
   useEffect(() => {
     cena.current?.aproximar(perto);
-    if (!perto) return;
+    if (!perto) {
+      // de volta à mesa, o foco volta ao botão de onde veio
+      if (origem.current?.isConnected) origem.current.focus({ preventScroll: true });
+      origem.current = null;
+      return;
+    }
+    origem.current ??= document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    voltar.current?.focus({ preventScroll: true });
     // Esc volta; com o foco dentro do site (outro domínio) a tecla não chega aqui, e fica o botão de voltar
     const aoTecla = (e: KeyboardEvent) => {
       if (e.key === 'Escape') aoPertoRef.current(null);
@@ -206,6 +226,9 @@ export function PalcoSetup({ ativo, projeto, estatisticas, nomes, perto, aoPerto
 
   // os créditos: o switch do menu vale com a seção na tela, como no rodapé
   const aberto = ligado && ativo;
+  useLayoutEffect(() => {
+    abertoRef.current = aberto;
+  });
   useEffect(() => {
     const c = cena.current;
     if (!aberto || !comRealce(reduzido)) {
@@ -244,6 +267,12 @@ export function PalcoSetup({ ativo, projeto, estatisticas, nomes, perto, aoPerto
     >
       <div className={styles.vista}>
         <canvas ref={tela} className={styles.cena} role="img" aria-label={t.a11y.setup} />
+        {/* perto, voltar está à vista e no teclado: com o foco dentro do site (outro domínio) o Esc não chega */}
+        {perto && estado === '3d' ? (
+          <button ref={voltar} type="button" className={styles.voltar} onClick={() => aoPerto(null)}>
+            {t.projetos.voltar}
+          </button>
+        ) : null}
       </div>
       {TELAS.map((q) => (
         <section

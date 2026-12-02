@@ -100,6 +100,35 @@
 }
 
 /* o crédito do modelo apontado (switch do menu de opções ligado), junto do ponteiro */
+/* o botão de voltar à mesa, perto de uma tela: no pé da cena, à vista e no teclado */
+.voltar {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--hud-fundo) + 8px);
+  left: 50%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 20px;
+  border: 1px solid var(--linha-cheia);
+  border-radius: 0;
+  background: rgb(0 0 0 / 80%);
+  color: var(--tx-titulo);
+  font: inherit;
+  font-size: var(--fs-controle);
+  letter-spacing: var(--ls-rotulo);
+  text-transform: uppercase;
+  cursor: pointer;
+  translate: -50% 0;
+  transition:
+    background-color var(--dur-hover),
+    color var(--dur-hover);
+}
+
+.voltar:hover {
+  background: var(--tx-titulo);
+  color: #000;
+}
+
 .rotulo {
   position: absolute;
   top: 0;

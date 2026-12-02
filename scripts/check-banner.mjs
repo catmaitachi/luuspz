@@ -1226,6 +1226,25 @@ await secao('personagem', async (teste) => {
   });
 });
 
+await secao('fatia tela', async (teste) => {
+  const { nomeValido, validarContrato } = await import('./banner/contrato.mjs');
+  const { readFileSync } = await import('node:fs');
+  teste('tela_projeto e tela_estatisticas são nomes válidos; tela_ não', () => {
+    assert.ok(nomeValido('tela_projeto'));
+    assert.ok(nomeValido('tela_estatisticas'));
+    assert.ok(!nomeValido('tela_'));
+  });
+  teste('porNo casa só o nome do nó, e vale mais que porMalha', async () => {
+    const { fatiaDe } = await import('./banner/contrato.mjs');
+    const c = { mapa: { porNo: { Object_13: 'tela_estatisticas' }, porMalha: { x: 'cor' } } };
+    assert.equal(fatiaDe(c, { material: 'm', malha: 'Object_13', no: 'Object_26' }), null);
+    assert.equal(fatiaDe(c, { material: 'm', malha: 'Object_6', no: 'Object_13' }), 'tela_estatisticas');
+    assert.equal(fatiaDe({ mapa: { porNo: { a: 'tela_projeto' }, porMalha: { a: 'cor' } } }, { material: 'm', malha: 'a', no: 'a' }), 'tela_projeto');
+  });
+  teste('o contrato do gaming-setup é válido', () =>
+    assert.deepEqual(validarContrato(JSON.parse(readFileSync('scripts/banner/contratos/gaming-setup.json', 'utf8'))), []));
+});
+
 await secao('modelos', async (teste) => {
   const { readdirSync, readFileSync, statSync } = await import('node:fs');
   const { criarIO } = await import('./banner-modelos.mjs');
@@ -1239,7 +1258,7 @@ await secao('modelos', async (teste) => {
   teste('há pelo menos um contrato', () => assert.ok(contratos.length > 0));
 
   for (const c of contratos) {
-    const arquivo = `src/banner/modelos/${c.id}.glb`;
+    const arquivo = `${c.destino ?? 'src/banner/modelos'}/${c.id}.glb`;
     teste(`${c.id}: materiais, texturas e orçamento`, async () => {
       const raiz = (await io.read(arquivo)).getRoot();
       const materiais = raiz.listMaterials();
@@ -1261,6 +1280,33 @@ await secao('modelos', async (teste) => {
       assert.ok(statSync(arquivo).size <= c.orcamento.bytes, `${statSync(arquivo).size} bytes`);
       for (const campo of ['titulo', 'autor', 'url', 'licenca']) assert.equal(raiz.getAsset().extras.credito[campo], c.credito[campo]);
     });
+
+    if (c.id === 'gaming-setup') {
+      teste('gaming-setup: as duas telas, sem a cadeira, de frente para +Z', async () => {
+        const raiz = (await io.read(arquivo)).getRoot();
+        for (const nome of ['tela_projeto', 'tela_estatisticas']) {
+          const comTela = raiz.listNodes().flatMap((n) => (n.getMesh()?.listPrimitives() ?? []).map((p) => [n, p]));
+          const achadas = comTela.filter(([, p]) => p.getMaterial()?.getName() === nome);
+          assert.equal(achadas.length, 1, `${nome}: ${achadas.length} primitivas`);
+          const [no, prim] = achadas[0];
+          const pos = prim.getAttribute('POSITION');
+          assert.equal(pos.getCount(), 4, `${nome}: ${pos.getCount()} vértices`);
+          // a normal pelo produto de dois lados, no mundo: o giro do ajuste mora na matriz do nó
+          const m = no.getWorldMatrix();
+          const mundo = ([x, y, z]) => [0, 1, 2].map((k) => m[k] * x + m[4 + k] * y + m[8 + k] * z + m[12 + k]);
+          const [a, b, d] = [0, 1, 2].map((i) => mundo(pos.getElement(i, [])));
+          const u = b.map((v, k) => v - a[k]);
+          const w = d.map((v, k) => v - a[k]);
+          const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+          const tam = Math.hypot(...n);
+          assert.ok(Math.abs(n[2] / tam) > 0.9, `${nome}: normal ${n.map((v) => (v / tam).toFixed(2))}`);
+        }
+        const tris = raiz.listMeshes().flatMap((m) => m.listPrimitives()).reduce((t, p) => t + p.getIndices().getCount() / 3, 0);
+        assert.ok(tris < 4000, `${tris} triângulos: a cadeira ainda está lá?`);
+        const caixas = raiz.listNodes().filter((n) => n.getMesh()).map((n) => getBounds(n));
+        assert.ok(Math.abs(Math.min(...caixas.map((k) => k.min[1]))) < 0.01, 'o chão não está em y = 0');
+      });
+    }
 
     if (c.tipo !== 'carro') continue;
     teste(`${c.id}: medida, chão e âncoras`, async () => {
@@ -1308,13 +1354,13 @@ await secao('creditos', async (teste) => {
     const l = [a];
     assert.equal(juntar(l, { ...a, titulo: 'outro' }), l);
   });
-  teste('juntar: os contratos de hoje dão cinco pacotes', () => {
+  teste('juntar: os contratos de hoje dão seis pacotes', () => {
     const lista = readdirSync('scripts/banner/contratos')
       .filter((f) => f.endsWith('.json'))
       .map((f) => JSON.parse(readFileSync(`scripts/banner/contratos/${f}`, 'utf8')).credito)
       .filter(Boolean)
       .reduce((l, c) => juntar(l, c), []);
-    assert.equal(lista.length, 5);
+    assert.equal(lista.length, 6);
   });
   teste('linkSeguro: só https', () => {
     assert.equal(linkSeguro('https://x.y'), 'https://x.y');

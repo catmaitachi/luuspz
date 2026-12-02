@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { format } from '~/content';
 import { useLanguage } from '~/i18n/useLanguage';
-import styles from './GithubSection.module.css';
+import styles from './Gerais.module.css';
 
 /** o passo da grade, em unidades do `viewBox`: um dia por célula */
 const P = 16;

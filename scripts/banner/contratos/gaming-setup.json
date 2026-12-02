@@ -7,8 +7,8 @@
   "remover": ["Cube_Cube.001_10"],
   "mapa": {
     "porNo": {
-      "Object_18": "tela_projeto",
-      "Object_13": "tela_estatisticas"
+      "Object_13": "tela_projeto",
+      "Object_18": "tela_estatisticas"
     }
   },
   "ajuste": {

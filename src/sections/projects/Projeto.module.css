@@ -327,18 +327,6 @@ span.aba {
 
 /* ---------- a ficha do destaque ---------- */
 
-.ficha {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 18px clamp(24px, 4vw, 52px);
-  align-items: start;
-}
-
-[data-ativo] .ficha {
-  animation: chega 0.55s var(--ease-entrada) backwards;
-  animation-delay: 80ms;
-}
-
 .info {
   display: grid;
   gap: 14px;
@@ -381,29 +369,9 @@ span.aba {
   hyphens: manual;
 }
 
-.topicos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 
-.topicos li {
-  padding: 3px 8px;
-  border: 1px solid var(--linha);
-  color: var(--tx-apoio);
-  font-size: var(--fs-rotulo);
-  letter-spacing: var(--ls-etiqueta);
-  text-transform: uppercase;
-}
 
 @supports (corner-shape: bevel) {
-  .topicos li {
-    corner-shape: bevel;
-    border-radius: 5px 2px;
-  }
 }
 
 .linguagens {
@@ -537,157 +505,7 @@ span.aba {
   stroke: var(--linha-sutil);
 }
 
-/* ---------- a gaveta ---------- */
-
-.gaveta {
-  border-bottom: 1px dashed var(--linha);
-}
-
-[data-ativo] .gaveta {
-  animation: chega 0.7s var(--ease-entrada) backwards;
-  animation-delay: calc(0.35s + var(--ordem, 0) * 70ms);
-}
-
-/**
- * A linha da gaveta: número, nome, descrição, linguagem principal, o ano em
- * miniatura e a ponta que diz se está aberta. As colunas são tokens da seção.
- */
-.alca {
-  display: grid;
-  grid-template-columns: var(--gav-cols);
-  gap: 8px 20px;
-  align-items: center;
-  min-height: 52px;
-  padding: 14px 0;
-  list-style: none;
-  cursor: pointer;
-}
-
-.alca::-webkit-details-marker {
-  display: none;
-}
-
-div.alca {
-  cursor: default;
-}
-
-.titulo {
-  margin: 0;
-  color: var(--tx-forte);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  transition: color var(--dur-hover);
-}
-
-.alca:hover .titulo,
-.gaveta[open] .titulo {
-  color: var(--tx-titulo);
-}
-
-.resumo {
-  overflow: hidden;
-  color: var(--tx-apoio);
-  font-size: var(--fs-pequeno);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.principal {
-  display: grid;
-  gap: 6px;
-  color: var(--tx-apoio);
-  font-size: var(--fs-meta);
-  letter-spacing: 0.1em;
-}
-
-.alca .barras {
-  height: 18px;
-}
-
-/* a ponta é desenhada, como toda seta da página: dois lados de um quadrado, girado */
-.ponta {
-  width: 7px;
-  height: 7px;
-  border: solid var(--linha-acesa);
-  border-width: 0 1px 1px 0;
-  justify-self: center;
-  rotate: 45deg;
-  transition:
-    rotate var(--dur-hover) var(--ease-saida),
-    border-color var(--dur-hover);
-}
-
-.alca:hover .ponta {
-  border-color: var(--linha-cheia);
-}
-
-.gaveta[open] .ponta {
-  rotate: 225deg;
-}
-
-/* aberta, a linha fica só com o nome: o resto está escrito inteiro logo abaixo */
-.gaveta[open] .resumo,
-.gaveta[open] .principal,
-.gaveta[open] .alca .barras {
-  visibility: hidden;
-}
-
-.aberto {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: 24px clamp(24px, 4vw, 48px);
-  align-items: start;
-  padding: 10px 0 30px var(--gav-recuo);
-}
-
-.gaveta[open] .aberto {
-  animation: chega 0.5s var(--ease-entrada) backwards;
-}
-
-.retrato {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-}
-
-.ano {
-  display: grid;
-  gap: 6px;
-}
-
-.ano .barras {
-  height: 46px;
-}
-
-.gaveta[open] .tracos {
-  animation: revela 1s var(--ease-entrada) backwards;
-}
-
-.meses {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  overflow: hidden;
-  color: var(--tx-marcador);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.meses span {
-  padding-left: 4px;
-  border-left: 1px solid var(--linha);
-}
-
-/* celular: a janela mais alta, e a ficha e a gaveta em uma coluna */
 @media (width <= 640px), (orientation: portrait) and (width <= 1024px) {
-  .vista {
-    --zoom: 0.5;
-    aspect-ratio: 16 / 10;
-  }
-
   .barra {
     flex-wrap: wrap;
     gap: 4px 16px;
@@ -710,37 +528,118 @@ div.alca {
     padding-block: 10px 6px;
   }
 
-  .ficha,
-  .aberto {
-    grid-template-columns: minmax(0, 1fr);
-  }
+}
 
-  .resumo {
-    grid-column: 2 / -1;
-    grid-row: 2;
-    white-space: normal;
-  }
+/* ---------- as telas do setup ---------- */
 
-  .principal {
-    display: none;
-  }
+/**
+ * A tela 1: o site na caixa inteira (1280×720 no setup), sem moldura nem chanfro: quem emoldura é o
+ * monitor 3D, e o `matrix3d` já o deixa do tamanho de um monitor de verdade.
+ */
+.vistaTela {
+  --zoom: 1;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  background: #000;
+  animation: none;
+}
 
-  .alca .barras {
-    grid-column: 2 / -1;
-    grid-row: 3;
+@supports (corner-shape: bevel) {
+  .vistaTela {
+    border-radius: 0;
   }
+}
 
-  .ponta {
-    grid-column: 3;
-    grid-row: 1;
-  }
+/**
+ * A tela 2: os números do projeto. Tudo em `cqi` da tela (a camada do palco é o container), para
+ * ler igual na caixa de 640×360 (que aparece a ~0,6× no setup), no quadro plano e embaixo da cena
+ * no retrato: o corpo é 2,8cqi (18px na caixa, ~11px na tela) e o rótulo 2cqi.
+ */
+.numeros {
+  display: grid;
+  /* as linhas não encolhem: com a caixa cheia a grade apertava a descrição (overflow) a zero */
+  grid-auto-rows: max-content;
+  gap: 1.5cqi;
+  align-content: start;
+  height: 100%;
+  padding: 3.6cqi 5cqi;
+  overflow: hidden;
+  background: #000;
+  font-size: 2.8cqi;
+}
 
-  .gaveta[open] .resumo,
-  .gaveta[open] .alca .barras {
-    display: none;
-  }
+.numeros * {
+  font-size: inherit;
+}
 
-  .meses {
-    display: none;
-  }
+.numeros .topo {
+  font-size: 2cqi;
+}
+
+.numeros .nome {
+  font-size: 4.6cqi;
+  line-height: 1.1;
+}
+
+.numeros .descricao {
+  margin: 0;
+  line-height: 1.45;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.numeros .rotulo,
+.numeros .dados dt {
+  font-size: 2cqi;
+}
+
+.numeros .trechos {
+  height: 0.5cqi;
+}
+
+.numeros .dados {
+  gap: 1cqi 4cqi;
+}
+
+.atividadeTela {
+  display: grid;
+  gap: 1cqi;
+}
+
+.atividadeTela .barras {
+  height: 4cqi;
+}
+
+/* uma tela sem o dado: o lugar dela, apagado, com o estado da busca por cima */
+.telaVazia {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-image: radial-gradient(circle, var(--linha-forte) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+
+/* ---------- os controles, embaixo da cena ---------- */
+
+.controles {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.canais {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+
+.canais .abas {
+  flex: 1;
+  min-width: 0;
 }

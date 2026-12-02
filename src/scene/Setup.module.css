@@ -5,6 +5,9 @@
  */
 .palco {
   position: relative;
+  /* a cena vai de uma borda à outra da tela, mesmo dentro do bloco estreito da seção: a mesa não corta */
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
   overflow: clip;
 }
 
@@ -32,6 +35,8 @@
   height: var(--tela-a);
   overflow: hidden;
   background: #000;
+  /* o conteúdo mede a tela (`cqi`), e não a página: lê igual no 3D, no plano e no retrato */
+  container-type: size;
   transform-origin: 0 0;
   visibility: hidden;
   /* no setup as telas são para ver: quem recebe o clique é o palco, que aproxima */

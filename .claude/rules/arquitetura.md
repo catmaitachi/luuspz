@@ -7,13 +7,14 @@
 | `src/engine/` | Motor de cena em canvas 2D. Uma camada por elemento visual. | nada do projeto |
 | `src/content/` | Dicionários JSON, tipos e registro de imagens. | nada |
 | `src/i18n/` | Idioma corrente, detecção e persistência. | `content` |
-| `src/scene/` | Ponte React ↔ motor e a cena de cada seção, e o rodapé 3D da Identidade (`Rodape`, que é o único a importar a cena de `src/banner/`, por `import()` em `rodapeCena.ts`). `creditos.ts`, o canal dos créditos dos modelos 3D, liga o `Rodape` ao menu de opções e importa direto o `motor3d/creditos.ts`, que é puro. | `engine`, `banner`, `motor3d` (os puros: `arte`, `creditos`, `tipos`), `content` |
+| `src/scene/` | Ponte React ↔ motor e a cena de cada seção, e o rodapé 3D da Identidade (`Rodape`, que é o único a importar a cena de `src/banner/`, por `import()` em `rodapeCena.ts`). `creditos.ts`, o canal dos créditos dos modelos 3D, liga o `Rodape` ao menu de opções e importa direto o `motor3d/creditos.ts`, que é puro. E o setup da Trajetória (`Setup.tsx`, o `PalcoSetup`, que é o único a importar `src/setup/`, por `import()` em `setupCena.ts`). | `engine`, `banner`, `setup`, `motor3d` (os puros: `arte`, `creditos`, `tipos`, `projetar`), `content` |
 | `src/navigation/` | As telas (`Tela`), o cabeçalho (`SectionNav`), o endereço e o título da aba. | `content`, `i18n`, `sections/types` |
 | `src/hud/` | Anéis, mira, menu de opções (idioma, qualidade, versão), ícones dos canais, o medidor da supernova e a barra de progressão da rolagem (`Progresso`). | `i18n`, `content`, `scene/qualidade` (o canal da régua), `scene/creditos` (o dos créditos 3D), `motor3d/creditos` (puro) |
-| `src/sections/` | Uma pasta por seção, mais o `SectionProps` e as peças que mais de uma usa (`EstadoRemoto`, `PerfilExterno`) e o botão de passo (`.passo`, em `section.module.css`). | `content`, `i18n`, componentes, `scene/qualidade` (só Projetos, para saber se a máquina aguenta um site ao vivo) |
+| `src/sections/` | Uma pasta por seção, mais o `SectionProps` e as peças que mais de uma usa (`EstadoRemoto`, `PerfilExterno`) e o botão de passo (`.passo`, em `section.module.css`). | `content`, `i18n`, componentes, `scene/qualidade` e `scene/Setup` (só Projetos: se a máquina aguenta um site ao vivo, e o palco do setup) |
 | `src/components/` | Peças genéricas (`Figure`). | nada |
 | `src/hooks/` | Hooks transversais (`useReducedMotion`, `useArrowKeys`, `useDecipher`, `useInclinacao`, `useRemoto`). | nada |
 | `src/banner/` | A cena do `/banner/` sobre o motor: a câmera (`RigOlhar`), a luz e os componentes (céu, cenário e carro). | `motor3d` (só `three` além dele) |
+| `src/setup/` | A cena do setup da Trajetória sobre o motor: o componente `Setup` (a mesa sem a cadeira) e a câmera `RigSetup` (o setup e perto de uma tela). | `motor3d` (só `three` além dele) |
 | `src/motor3d/` | O motor 3D genérico (three.js): laço, régua, pausa, traço, créditos, a câmera como `Rig` e `acompanhar`. | nada do projeto (só `three`) |
 
 A dependência só aponta para baixo nessa tabela. **Nenhuma seção importa outra**, e nenhuma sabe qual

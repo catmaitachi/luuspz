@@ -20,7 +20,7 @@ inteira, rola por dentro e **empilha** as seções dela, uma embaixo da outra, c
 |---|---|
 | Identidade | Início, Sobre mim, Contato |
 | Interesses | Música, Jogos, Filmes |
-| Trajetória | Carreira, GitHub, Projetos pessoais |
+| Trajetória | Projetos pessoais |
 
 **Os nomes das telas têm todos dez letras** em português (e sete em inglês), escolha de quem escreve
 a página: no cabeçalho eles ocupam a mesma largura. Eles já foram Dossiê, Hobbies e Trajetória, e a
@@ -203,7 +203,9 @@ compartilha.
   do Sobre. O primeiro pedaço antigo (`personal`, `professional`) é ignorado e a seção leva à tela em
   que ela mora hoje;
 - **de antes da renomeação**: `#dossier` vira `#profile` (`TELA_ANTIGA`), e `#journey/work` vira
-  `#journey`, porque a Carreira passou a abrir a Trajetória.
+  `#journey`;
+- **da Trajetória de três seções** (01/12/2026): `#journey/career` e `#journey/github` levam a
+  Projetos, que é a Trajetória inteira.
 
 Os slugs de seção que mudaram de sentido ou deixaram de existir (`journey`, `work`, `education`)
 têm tradução explícita em `SLUG_ANTIGO`.
@@ -233,9 +235,8 @@ A cidade não aparece no painel (só o país); decisão adiada.
 ↑/↓ são da rolagem da tela; **←/→ são da seção aberta**, sem exigir foco: `useArrowKeys(ativo,
 andar)` (`src/hooks/`) registra o listener na janela **enquanto a seção está ativa**. Duas seções
 nunca disputam a tecla, porque fora da seção o listener não existe. Hoje quem as reivindica são
-a Carreira (o maço de crachás), Jogos (o deque) e Projetos pessoais (as abas da sessão, quando há mais
-de um destaque), e os componentes de dentro não duplicam o listener. A Carreira e os Projetos moram
-na mesma tela, mas só uma seção é a ativa de cada vez.
+Jogos (o deque) e Projetos pessoais (os canais do setup, quando há mais de um destaque), e os
+componentes de dentro não duplicam o listener.
 
 A exceção mora no hook: `editandoTexto()`, porque num campo de texto a seta é do cursor.
 

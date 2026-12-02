@@ -25,12 +25,10 @@ paths:
   no preview da Vercel se o `rtime_last_played` vem.
 - **`MINECRAFT_USER` falta na Vercel** (no `.env.local` já está). Sem ela o canto do Minecraft mostra
   o pedestal vazio com o aviso de falha.
-- **`GITHUB_TOKEN` falta no `.env.local` e na Vercel.** Sem ele a seção Projetos mostra o estado de
-  falha. Um token *fine-grained* só com leitura de repositórios públicos basta (ver `.env.example`).
-- **O texto da ClinPlaY na Trajetória é rascunho**, escrito a partir do que já estava no
-  dicionário: a plataforma, o papel de Scrum Master e a stack. Reescrever com o que ele quiser contar (`experiencia.lista`, nos dois dicionários). O link do
-  subtítulo aponta para `https://clinplay.com`, o endereço que estava no antigo cartão de projeto:
-  conferir.
+- **`GITHUB_TOKEN` falta no `.env.local` e na Vercel.** Sem ele as gerais e as duas telas do setup
+  mostram o estado de falha (a captura do setup usa dados de exemplo simulados no navegador). Um token
+  *fine-grained* só com leitura de repositórios públicos basta (ver `.env.example`).
+- **O setup não foi conferido no Safari, no Firefox, num celular nem com o VoiceOver** (ver `setup.md`).
 - **As descrições da ocupação em inglês são tradução do Claude** (1/12/2026), sem revisão do Lucas; as
   em português são dele.
 - **Os níveis dos atributos do Perfil são de brincadeira** (`sobre.ficha.atributos[].nivel`: 75, 67,

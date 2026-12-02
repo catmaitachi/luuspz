@@ -103,233 +103,45 @@ crachás lado a lado (quatro peças paralelas não dizem "ponta a ponta") e um �
 
 ## Seção "Projetos pessoais"
 
-**Só projeto pessoal, e o que aparece de cada um vem do GitHub.** O que foi trabalho para alguém mora
-na Carreira, e aqui fica o que é dele. A escolha é a dedo, em `shared.json → projetos`, e o resto é o
-que o repositório diz de si, lido por `api/github` (ver `dados.md`).
+**A Trajetória inteira** desde 01/12/2026: as estatísticas gerais do GitHub no alto e o setup 3D
+embaixo, com cada projeto em destaque como um canal (o site rodando num monitor, os números no outro).
+Tudo está em `setup.md`. A escolha é a dedo, em `shared.json → projetos → destaques`, e o resto é o que
+o repositório diz de si, lido por `api/github` (ver `dados.md`).
 
-**Sem escolha nenhuma, a seção diz isso** (`projetos.vazio`), na mesma linha dos estados de dado
-remoto, e não chama a função. Escolhidos que não voltam, porque são privados, foram renomeados ou
-apagados, caem no vazio de sempre. A função aceita doze por consulta.
+Detalhes que vieram da seção de antes e continuam:
 
-### A sessão e as gavetas
-
-**Dois andares, e a escolha de cada um é a dedo** (`shared.json → projetos`): `destaques` são os
-projetos com site no ar, e `outros` os secundários. Escolhido numa vitrine em 13/10/2026
-(`.design/projetos-previews/`), para a quantidade de projetos deixar de pesar na cota de fotos do
-microlink (ver `dados.md`): antes cada projeto com site pedia uma foto ao abrir a seção.
-
-**Em cima, a sessão** (`Sessao`): os destaques **rodando ao vivo** numa janela só, um por vez, com
-uma aba para cada. Não há limite de destaques; as abas ficam numa linha e rolam de lado quando não
-cabem. Embaixo da janela, uma barra diz o estado ("rodando ao vivo", com o ponto que pulsa, ou
-"pausado"), o endereço, e tem o botão de pausar; depois vem a ficha do projeto em duas colunas.
-
-- **O site chega rodando, sem clique, e há três freios.** Ele só existe com a seção em cena (fora
-  dela a janela fica vazia, sem site e sem foto). Numa máquina que a régua de qualidade mede
-  **abaixo de 0,5** (`NIVEL_MINIMO`, o `Q_RES` do motor, ver `motor.md`), a 30 quadros, ou com
-  movimento reduzido, a sessão chega **pausada**. E quem pausa ou roda na mão decide pelo resto da
-  visita.
-- **A régua é consultada uma vez, quando a seção entra**: o nível escolhido na mão, ou o ideal que a
-  cena mediu (o nível em vigor, enquanto ela mede). Um site que já roda não é pausado no meio.
-- **Pausada, a janela mostra a foto do site**, de `api/preview`, com o botão "rodar ao vivo" no meio.
-  É o único momento em que a foto é pedida: numa máquina boa a seção não gasta captura nenhuma.
-- **Enquanto o site carrega, um feixe varre a janela** de cima para baixo sobre uma malha de pontos,
-  com "carregando o site" no canto, e a barra diz "conectando", sem o ponto que pulsa. O site chega
-  por cima, do desfoque ao foco, quando o `load` vem (`data-pronto` no `<iframe>`, escrito no nó como
-  o `hidden` das fotos), e é o CSS que troca o texto da barra, por `:has()`: o React não sabe que o
-  site chegou. Escolhido numa vitrine (13/10/2026) contra um esqueleto de página e anéis de sinal;
-  antes era o texto no meio com um risco que corria, e a barra já dizia "rodando ao vivo" com a
-  janela vazia. Sem movimento, ficam a malha e o texto.
-- **O site roda mais largo que a janela e é reduzido** (`--zoom`, 0,72 no desktop e 0,5 no celular),
-  em CSS, para se ver como num computador.
-- **Com um destaque só não há abas**, pela regra dos passos da Carreira e de Jogos. Com mais de um,
-  ←/→ trocam de aba enquanto a seção está ativa.
-- **A janela não tem barra de navegador**, e nunca teve as três bolinhas do macOS depois da primeira
-  versão: a barra embaixo dela é a legenda da figura.
-
-**Embaixo, as gavetas** (`Gaveta`): os secundários, em geral sem site, uma linha cada, sob o título
-"Outros projetos". A linha diz o número, o nome, a descrição, a linguagem principal e o ano de commits
-em miniatura; aberta, **o retrato do projeto é o ano de commits**, grande e com os meses riscados
-(um traço por commit, no dia em que aconteceu), ao lado do texto inteiro, dos tópicos, das linguagens
-e dos números. Não há janela nem foto na gaveta: se ela tiver site, ele é só mais um link. São
-`<details>` com o mesmo `name`, então abrir uma fecha a outra.
-
-**A numeração é uma só**: se os destaques vão até o 05, a primeira gaveta é a 06.
-
-**Cada andar existe sozinho, e nada quebra se a escolha estiver incompleta:**
-
-| Escolha | O que se vê |
-|---|---|
-| só destaques | a seção acaba na ficha do destaque, sem título de lista |
-| só gavetas | a seção é só as gavetas, a partir do 01, sem o título delas; nenhum site é carregado |
-| destaque sem site | desce para o topo das gavetas, em vez de abrir uma aba com a janela vazia |
-| nada | `projetos.vazio`, sem chamar o GitHub |
-
-Detalhes que vieram da vitrine anterior e continuam:
-
-- **As linguagens são trechos**: uma barra de 3px dividida pelo tamanho de cada uma, um degrau de
-  branco por trecho, porque a paleta não tem outra coisa, e a mesma amostra na legenda liga um ao
-  outro. As três maiores têm nome; o resto vira um último trecho, o mais apagado. Na linha da gaveta
-  vai só a barra.
+- **As linguagens são trechos**: uma barra dividida pelo tamanho de cada uma, um degrau de branco por
+  trecho, e a mesma amostra na legenda. As três maiores têm nome; o resto vira um último trecho.
 - **Estrela e fork só aparecem quando existem**: um "0" em cada projeto pessoal diria menos sobre o
   projeto do que sobre a contagem.
-- **O nome é o do repositório, legível**: `Controlador_Tuya` vira `Controlador Tuya` (`nome.ts`), e o
-  `id` continua sendo o nome de verdade.
-- A descrição, os tópicos e o nome chegam no idioma em que foram escritos no GitHub: é dado, e não
-  interface.
+- **O nome é o do repositório, legível**: `Controlador_Tuya` vira `Controlador Tuya` (`nome.ts`).
+- A descrição e o nome chegam no idioma em que foram escritos no GitHub: é dado, e não interface.
 
-**A vitrine saiu.** De 09/2026 a 13/10/2026 cada projeto era uma linha, com a foto do site numa
-janela e um botão que trocava a foto pelo site ao vivo, e as linhas alternavam de lado. Saiu porque
-cada projeto com site custava uma foto por dia, e a lista não podia crescer.
+### O que saiu da Trajetória (01/12/2026)
 
-**A órbita saiu.** Antes a seção era um carrossel em órbita 3D de cartões desenhados como bilhete de
-missão (`useOrbit`, `ProjectCard`), com giro por clique, arraste, setas e traços-índice. Ela mostrava um
-projeto por vez e escondia os outros atrás de um giro, e não tinha onde pôr o site de cada um. Com ela
-saíram a `LuzRasante` (o fio de luz que corria pela borda do bilhete) e o arraste desta seção.
+- **A Carreira** (o maço de crachás num cordão, `Cracha`, `JourneySection`, as experiências e o logo da
+  ClinPlaY). Antes dele ela foi uma órbita e uma curva em onda; o código fica no git.
+- **A seção Estatísticas** (GitHub) virou as gerais no alto de Projetos, **sem a nuvem de linguagens**
+  (`NuvemDeLinguagens` e os ícones do Devicon pelo Iconify): as linguagens agora são por projeto.
+- **As gavetas** (`outros`, os projetos sem site) e a ficha em duas colunas. A sessão de abas virou os
+  canais do setup.
+- Os endereços `#journey/career` e `#journey/github` (e os antigos `journey` e `work`) levam a Projetos.
 
----
+Duas lições da Carreira continuam valendo para qualquer coisa que ande num traço: **o que anda num
+traço é calculado pela mesma conta que desenha o traço**, e **a data é rótulo, não posição**.
 
-## Seção "Carreira"
+### As estatísticas gerais (`Gerais`)
 
-**Trabalho de verdade, contado como a bio.** A seção guarda o profissional inteiro, em três
-categorias: extensão, freelance e emprego, que é o trabalho remunerado constante, do estágio à CLT. A
-lista foi refeita com esse critério e ficou só com o que é contribuição real: trabalhos de curso,
-monitorias e participações em evento saíram, porque não passavam a credibilidade que a seção existe
-para passar.
+Escolhidas numa rodada do /inspiration (29/09/2026), na física **tudo se acende**:
 
-**Maço de crachás + ficha.** Cada experiência é um crachá, e todos pendem do mesmo cordão, um atrás
-do outro (`Maco`, em `Cracha.tsx`); a ficha da escolhida fica ao lado, e no celular o maço vai para
-cima. Escolhido numa rodada da skill `inspiration` (30/09/2026), depois de três refazer: a primeira
-leva (terminal, índice e constelação) foi achada com pouca personalidade, a segunda trouxe o crachá
-sozinho, e a escolhida é a mistura que o Lucas pediu, **o maço de uma variação com a lateral de
-texto do crachá sozinho**. Antes era a órbita (ver *A órbita saiu*).
-
-- **O crachá da frente é a escolhida**, em cor cheia; os de trás recuam 16px cada, encolhem e
-  apagam, e mostram o **período numa orelha** embaixo do da frente. Clicar numa orelha traz aquele à
-  frente. Cinco ficam à vista (`VISIVEIS`), e o resto se esconde atrás deles; a ordem dá a volta, mas
-  **a navegação não é circular**: as pontas da lista são pontas.
-- **O cordão é um pêndulo** (`usePendulo`): um chute soma velocidade, a gravidade puxa para o meio e o
-  atrito segura. Ele chega balançando quando a seção entra, balança de novo a cada troca, e arrastar
-  de lado o empurra (`touch-action: pan-y`: o arraste vertical continua rolando a página). O rAF **só
-  existe enquanto ele balança** e escreve direto no `style` (`rotate` e `--torce`, que gira o cartão no
-  próprio eixo pela velocidade, como um crachá de verdade). Com `prefers-reduced-motion`, nada
-  balança.
-- **O crachá é do portador, e a ficha é do trabalho: nada é dito nos dois.** O crachá tem a marca
-  de quem o emitiu, por máscara (a silhueta; sem marca, a sigla), o nome de quem o usa
-  (`hero.nome`) grande, o cargo embaixo, e a **stack como código de barras**, seis barras por
-  tecnologia pela conta do nome, sem os nomes. A ficha tem o tipo e desde quando, a empresa como
-  título, o texto e a stack nomeada em chips. Na primeira versão o cartão repetia quase tudo da
-  ficha (tipo, cargo, empresa, período, e a stack três vezes: barras, nomes no cartão e chips);
-  escolhida entre quatro divisões (30/09/2026). A fita é impressa com o nome, como toda fita de
-  crachá, e o brilho segue o ponteiro sobre o da frente, como na carta do retrato.
-- **O cartão é em pé** (3:4, `--cracha-ar`): a marca ocupa o que sobra da altura, o nome fica sob um
-  risco, e o código de barras corre na largura inteira. Com a marca numa foto deitada (1,7:1) ele
-  saía pequeno e quadrado; na proporção de um cartão de verdade (54 × 86) ficou alto demais ao lado
-  da ficha. A coluna é `clamp(220px, 22vw, 260px)`.
-- **O maço é desenho** (`aria-hidden`), como as capas do deque de Jogos: quem usa leitor de tela
-  navega pela ficha e pelos passos, e as cartas são botões fora da tabulação.
-- **A ficha abre com uma linha**: o tipo e "desde" o período (`experiencia.cracha.desde`); depois a
-  empresa como título (link quando há `url`), o parágrafo e a stack em chips. A posição ("01 / 03")
-  saiu da linha: a contagem entre os passos já a diz, e com uma experiência só não diz nada. O
-  trilho vertical que ela tinha (índice, risco e tipo em pé) também saiu. A ficha começa na altura do crachá, e não da
-  fita (`--fita-h`).
-- Navegação: clicar numa orelha, as setas ←/→ (sem foco, enquanto a seção está ativa) ou os passos de
-  38px embaixo da ficha, que apagam nas pontas. **Com uma experiência só, os passos não aparecem** e
-  o maço é um crachá.
-
-**As fichas se empilham na mesma célula do palco** (`grid-area: 1 / 1`) e só a escolhida aparece,
-com opacidade e 18px de deslocamento. O palco tem a altura da ficha maior, então trocar não o faz
-pular. Antes a altura era fixa (`--exph`), com as fichas em `position: absolute`, e um texto mais
-longo passava do palco.
-
-- **O texto é um parágrafo, e não uma lista.** As três atividades numeradas liam como relatório; um
-  `<p>` justificado, como a bio, conta o que o trabalho foi na voz de quem o fez. Ele não repete o nome
-  da empresa, que já é o título.
-- **O título (a empresa) vira link** quando a experiência tem `url`, marcado só por um sublinhado de 1px que
-  acende sob o ponteiro, sem ícone.
-- **No celular o título e o texto se afastam um pouco mais** (`--exp-bloco-gap`): ali o texto corre
-  na largura inteira, e com o espaçamento de desktop título e parágrafo liam como um bloco só.
-- **A marca da empresa não fica na ficha.** Ela já foi um fundo grande à direita (no celular o texto
-  passava por cima), o pé da ficha (onde um parágrafo longo a reduzia a quase nada), o canto de cima
-  à direita, ao lado do cargo, e o centro da órbita. Hoje mora no crachá.
-
-### A órbita saiu
-
-Entre 27 e 30/09/2026 a seção foi uma órbita vista de lado (`Orbita`, `orbitaGeometria`): cada
-experiência um corpo girando sobre a linha de uma elipse, uma volta por minuto, e escolher trazia o
-corpo para a frente pelo caminho da órbita. Saiu pelo maço de crachás. Com ela saíram o
-`a11y.experiencia` (o nome do grupo da órbita) e a regra de a posição inicial ser pintada num
-`useLayoutEffect`. A lição dela continua valendo para qualquer coisa que ande num traço: **o que anda
-num traço é calculado pela mesma conta que desenha o traço**.
-
-### A curva saiu
-
-Antes a seção era uma curva em onda (`TimelineCurve`, `useTimeline`, `timelineGeometry`,
-`useVagas`): a onda ancorada no tempo, uma janela de seis eventos (quatro no celular) que deslizava
-por arraste, o trecho aceso cortado por `clipPath`, pulsos SMIL correndo pela linha e duas ondas
-opostas na entrada. Saiu na mesma rodada, pela órbita. Duas lições dela continuam valendo, e a
-órbita as segue: **o que anda num traço é calculado pela mesma conta que desenha o traço**, e
-**a data é rótulo, não posição**. A formação do Sobre continua com a sua onda em pé (`Onda`), que é
-desenho próprio e não dependia dos arquivos que saíram.
-
----
-
-## Seção "GitHub" (título: Estatísticas)
-
-**Na tela ela se chama Estatísticas** (`nav.github` e `github.titulo`, "Statistics" em inglês), a pedido
-do Lucas; no código, no endereço (`#journey/github`) e nesta documentação continua sendo GitHub, que é
-de onde o dado vem. O ícone do perfil ao lado do título segue dizendo qual é a fonte.
-
-**O que o GitHub registrou do último ano**, na Trajetória, entre a Carreira e os Projetos. Os Projetos
-mostram cada repositório; esta seção mostra o ano de trabalho inteiro. O dado vem de `api/atividade`
-(ver `dados.md`), uma vez por entrada, e a seção só desenha: as contas moram na função.
-
-Escolhida numa rodada do /inspiration (29/09/2026, modo hard), misturando as direções: o **Céu** para
-o ano, o **cartaz** para os números e a **nuvem de ícones** para as linguagens, que foi sugestão do
-Lucas (o Icon Cloud do Magic UI). As três foram harmonizadas numa física só, **tudo se acende**:
-
-- **o cartaz**: um número grande só, os commits do ano, em contorno, que se enche de luz de baixo para
-  cima enquanto conta (o corte seco do título do Contato, com a variável própria `--gh-cheio`, sem
-  `@property`, ver `direcao-visual.md`). As outras contas ficam numa ficha pontilhada ao lado:
-  contribuições, dias com código, maior sequência, dia mais cheio, repositórios com commits e desde
-  quando. Na vitrine o céu tinha o próprio total em destaque, e dois números gigantes brigavam; o total
-  foi para a ficha;
+- **o cartaz**: os commits do ano em contorno, que se enchem de luz de baixo para cima enquanto contam
+  (o corte seco do Contato, com `--gh-cheio`, sem `@property`), e a ficha pontilhada ao lado:
+  contribuições, dias com código, maior sequência, dia mais cheio, repositórios com commits e desde;
 - **o céu do ano** (`CeuDoAno`): 53 semanas por 7 dias, cada dia uma estrela com tamanho e brilho pela
-  raiz do número do dia, e os dias vazios como pontos quase apagados. Ao entrar, um feixe de luz
-  atravessa as semanas e o céu acende atrás dele. Apontar um dia mostra a data e o número com um risco
-  até a estrela, e acende a coluna da semana, escrevendo direto nos nós. **No celular o céu rola de
-  lado** (largura mínima de 680px) e abre no fim, que é o agora: espremidas em 390px as 53 semanas
-  ficavam ilegíveis;
-- **as linguagens** (`NuvemDeLinguagens`): uma esfera de Fibonacci girando, com estrelas entre os
-  ícones, e cada ícone do tamanho do peso da linguagem. O bloco tem a largura do cartaz e do céu, mas
-  **quem cresce é a legenda, não a nuvem**: ela fica em 360px (`--gh-nuvem`) e a legenda vai até a
-  borda. Uma versão esticou a nuvem até 520px para preencher o vão, e ficou desproporcional. Ícones e
-  estrelas acompanham o tamanho da nuvem (as medidas são de uma de 300px, multiplicadas pela escala).
-  O título diz de onde vem o dado, "Linguagens de todo o código que publiquei": sozinho, "Linguagens"
-  não dizia se era do ano, de um projeto ou do perfil.
-- **os ícones das linguagens são do Devicon e não moram no projeto.** `api/atividade` procura cada
-  linguagem que o GitHub devolve no Iconify, numa cascata (o Devicon simplificado em uma cor, depois o
-  original, que a nuvem pinta de branco), e entrega o SVG junto com o dado; sem ícone, a nuvem desenha
-  a sigla num círculo fino, como um elemento da tabela periódica. Uma linguagem nova amanhã ganha
-  ícone sozinha. Escolhido numa terceira vitrine contra o File Icons e as siglas puras; antes eram
-  arquivos do Simple Icons guardados em `assets/`, que cobriam só as linguagens de hoje. O SVG só vira
-  imagem no canvas, nunca entra no DOM como marcação. Os ícones são do Simple Icons (CC0), guardados
-  em `assets/linguagens/` e pintados de branco no canvas; linguagem sem ícone aparece pela sigla.
+  raiz do número do dia. Ao entrar, um feixe atravessa as semanas e o céu acende atrás dele. Apontar um
+  dia mostra a data e o número. **No celular o céu rola de lado** (680px de largura mínima) e abre no fim.
 
-Três ajustes da nuvem saíram das observações da vitrine e valem para o que vier:
-
-- **arrastar gira na direção da mão**: a face da frente acompanha o ponteiro. Na demo ela ia ao
-  contrário;
-- **a escolhida se destaca na própria nuvem**: vem para a frente pelo menor giro, cresce, ganha um
-  anel, e as outras recuam. A nuvem para de girar enquanto há uma escolhida;
-- **a legenda ao lado tem medida fixa** (a Legenda compacta, escolhida numa segunda vitrine contra
-  uma régua de peso e um anel de rótulos): um cabeçalho de altura fixa diz a linguagem em foco (posição,
-  peso, o nome e um risco do tamanho do peso) e uma grade de chips iguais, quatro por linha (dois no
-  celular), lista todas com a escolhida acesa. Na demo era um nome grande que mudava de largura a cada
-  escolha. Os chips são também o caminho do teclado e do leitor de tela (`aria-pressed`, e o cabeçalho
-  é uma região `aria-live`); o canvas é desenho.
-
-O laço da nuvem só roda com a seção ativa, na tela e com a aba visível. No toque, o arraste vertical
-continua rolando a página (`touch-action: pan-y`) e o horizontal gira.
+O dado vem de `api/atividade`, uma vez por entrada. As entradas penduram em `.conteudo[data-ativo]`.
 
 ---
 
@@ -456,7 +268,7 @@ para a página do jogo) e as horas da quinzena e do total. Escolhido numa rodada
   direita (`space-between`; o risco entre elas saiu em 16/10/2026, porque as duas já não são vizinhas); **o deque**, na largura toda; e **o jogo**, com o rótulo, o título e as horas no meio e
   as setas coladas nos lados, **bem sutis** (só a ponta, no tom dos rótulos, sem caixa; 44px de toque, e
   apagam nas pontas). Os passos de anterior e próximo **voltaram**, numa versão leve, no lugar da régua;
-  o `.passo` de 38px continua sendo da Carreira. O título tem duas linhas reservadas, e com uma só fica
+  o `.passo` de 38px é o dos canais de Projetos. O título tem duas linhas reservadas, e com uma só fica
   no meio da reserva.
 - **No celular** a ordem é a mesma, centrada: a conta, as abas, as capas, e o texto com as setas dos dois
   lados logo abaixo delas, para ver o jogo e trocá-lo ao mesmo tempo (as colunas são 44px | texto | 44px).
@@ -784,7 +596,7 @@ falha quando não há lista configurada ou quando o HTML mudou de forma (ver `da
 
 ### Esperando e vazio: a forma da seção, sem o dado
 
-As cinco seções de dado remoto (Música, Jogos, Filmes, GitHub e Projetos) desenham **a própria
+As seções de dado remoto (Música, Jogos, Filmes e Projetos, com as gerais) desenham **a própria
 forma** enquanto esperam e quando não há nada: cada uma tem um `Molde` que monta as mesmas caixas e
 grades com as classes dela, com `Traco` (de `EstadoRemoto`) no lugar do texto. `EstadoRemoto`
 recebe o molde como `children` e decide o resto:

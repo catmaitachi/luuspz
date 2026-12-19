@@ -13,6 +13,7 @@ npm run lint         # só a checagem de tipos
 npm run check:i18n   # confere se pt.json e en.json continuam paralelos
 npm run check:qualidade   # simula o modo automático da qualidade em três máquinas
 npm run check:banner      # a lógica do banner 3D, o pipeline dos modelos e os .glb prontos
+npm run check:estatisticas   # a conta do ano, o SVG do README e os parâmetros de api/estatisticas
 npm run banner:modelos    # refaz os .glb do banner a partir de assets-src/ (fora do git)
 npx react-doctor@latest --verbose   # revisão de qualidade periódica
 ```

@@ -32,7 +32,7 @@ projeto que roda fora do navegador.
 | `api/minecraft.ts` | `MINECRAFT_USER` (não é segredo: o nick) | 1h (e um dia servida velha) | o nome como o jogo o escreve, a skin, o modelo (slim ou largo) e a capa |
 | `api/riot.ts` | `RIOT_API_KEY`, `RIOT_ID` (`nome#tag`, **entre aspas** no `.env`), `RIOT_REGIAO` (`br1`…) | 5min | o perfil, as três maiores maestrias e as seis últimas partidas (`Liga`) |
 | `api/atividade.ts` | `GITHUB_TOKEN` | 1h | o último ano no GitHub (calendário, contagens, sequência, pico) e o peso das linguagens |
-| `api/estatisticas.ts` | `GITHUB_TOKEN` | 1h (+1 dia velho, +1 semana se cair) | o mesmo ano como **SVG**, para o README do perfil (`?tema=claro\|escuro&lang=pt\|en`) |
+| `api/estatisticas.ts` | `GITHUB_TOKEN` | 1h (+1 dia servindo o velho) | o mesmo ano como **SVG**, para o README do perfil (`?tema=claro\|escuro&lang=pt\|en`) |
 
 **A conta de `api/atividade` é a do token (`viewer`)**, nunca um parâmetro: com o login na query,
 qualquer um usaria o token do site para consultar qualquer perfil. O que é privado entra só como
@@ -44,7 +44,9 @@ contribuição privada que um token pessoal completo (401 contra 471 em 29/09/20
 funções a usam: o README e o site nunca discordam. `api/_svg.ts` desenha o cartaz e o céu do ano
 (sem as linguagens) e `api/estatisticas.ts` só lê o tema e a língua; qualquer outro valor cai no
 padrão (escuro, pt). **A imagem nunca quebra**: se o GitHub falhar ou o token faltar, sai o cartaz sem
-números, com 200 e cache de 5min, e o erro vai só para o log. O tema é parâmetro, e não
+números, com 200 e cache de 5min, e o erro vai só para o log. Por isso não há `stale-if-error`: a CDN
+nunca vê o erro, e a reserva substitui a cópia boa depois da 1h (aceito: um 5xx deixaria a imagem
+quebrada no cache frio do proxy do GitHub). O tema é parâmetro, e não
 `prefers-color-scheme`, porque dentro do SVG ele segue o sistema, e não o tema do GitHub: o README
 escolhe com `<picture>`. A Plex Mono vai embutida (`api/_fonte.ts`, gerado por
 `scripts/estatisticas-fonte.sh`: rode de novo se um texto de `github` mudar, e copie o texto novo em

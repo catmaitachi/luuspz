@@ -126,5 +126,44 @@ await secao('opcoes', async (teste) => {
   teste('repetido vale o primeiro', () => assert.deepEqual(opcoes('/api/estatisticas?tema=claro&tema=escuro'), { tema: 'claro', lang: 'pt' }));
 });
 
+await secao('fonte e resposta', async (teste) => {
+  const { agregar } = await carregar('api/_agregar.ts');
+  const { desenhar, reserva } = await carregar('api/_svg.ts');
+  const { GLIFOS } = await carregar('api/_fonte.ts');
+  const { default: handler } = await carregar('api/estatisticas.ts');
+  // um ano inteiro (todos os meses no eixo) e o pico em dezembro ("4 de dez.")
+  const ano = agregar(viewer(Array.from({ length: 367 }, (_, i) => (i * 7) % 11)));
+
+  teste('todo glifo desenhado está na fonte', () => {
+    const faltam = new Set();
+    for (const svg of [desenhar(ano, 'escuro', 'pt'), desenhar(ano, 'escuro', 'en'), reserva('claro', 'pt')]) {
+      for (const [, t] of svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)) {
+        for (const c of t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) {
+          // o rótulo grande é text-transform: uppercase, então a maiúscula também precisa estar lá
+          for (const g of [c, c.toUpperCase()]) if (!GLIFOS.includes(g)) faltam.add(g);
+        }
+      }
+    }
+    assert.deepEqual([...faltam], []);
+  });
+
+  teste('cache sem promessa que a reserva desfaz', async () => {
+    const fetchAntes = globalThis.fetch;
+    const tokenAntes = process.env.GITHUB_TOKEN;
+    globalThis.fetch = async () => new Response(JSON.stringify({ data: { viewer: { ...viewer([1, 2]), repositories: { nodes: [] } } } }));
+    process.env.GITHUB_TOKEN = 'teste';
+    let cabecalhos;
+    try {
+      await handler({ method: 'GET', url: '/api/estatisticas' }, { writeHead: (_, h) => (cabecalhos = h), end: () => {} });
+    } finally {
+      globalThis.fetch = fetchAntes;
+      if (tokenAntes === undefined) delete process.env.GITHUB_TOKEN;
+      else process.env.GITHUB_TOKEN = tokenAntes;
+    }
+    assert.equal(cabecalhos['content-type'], 'image/svg+xml; charset=utf-8');
+    assert.doesNotMatch(cabecalhos['cache-control'], /stale-if-error/);
+  });
+});
+
 console.log(falhas ? `\n${falhas} falha(s) em ${total} testes` : `\n${total} testes, todos ok`);
 process.exit(falhas ? 1 : 0);

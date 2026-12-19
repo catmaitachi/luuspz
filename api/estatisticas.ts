@@ -37,8 +37,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     const env = ambiente(['GITHUB_TOKEN']);
     if ('falta' in env) throw new Error(`variavel:${env.falta}`);
     const ano = agregar(await buscarViewer(env.vars.GITHUB_TOKEN));
-    // uma hora fresco, um dia servindo o velho enquanto busca, uma semana se o GitHub cair
-    svg(res, desenhar(ano, tema, lang), 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=604800');
+    // uma hora fresco e um dia servindo o velho enquanto busca. Sem stale-if-error: a falha
+    // responde 200 com a reserva, então a CDN nunca vê o erro que o ativaria
+    svg(res, desenhar(ano, tema, lang), 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400');
   } catch (e) {
     console.error('estatisticas:', e instanceof Error ? e.message : e);
     svg(res, reserva(tema, lang), 'public, max-age=300, s-maxage=300');

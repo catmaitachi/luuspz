@@ -14,7 +14,8 @@
     "check:ocupacao": "node scripts/check-ocupacao.mjs",
     "check:sobre": "node scripts/check-sobre.mjs",
     "ocupacao:icones": "node scripts/ocupacao-icones.mjs",
-    "banner:modelos": "node scripts/banner-modelos.mjs"
+    "banner:modelos": "node scripts/banner-modelos.mjs",
+    "check:estatisticas": "node scripts/check-estatisticas.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

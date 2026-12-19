@@ -1,0 +1,81 @@
+/**
+ * Confere as estatísticas do GitHub em SVG (`api/estatisticas`): a conta do ano,
+ * o desenho e os parâmetros.
+ *
+ * uso: npm run check:estatisticas
+ */
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+
+async function carregar(caminho) {
+  const { outputFiles } = await build({
+    entryPoints: [caminho],
+    bundle: true,
+    format: 'esm',
+    write: false,
+    platform: 'neutral',
+    logLevel: 'silent',
+  });
+  return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
+}
+
+let falhas = 0;
+let total = 0;
+
+/** uma seção por módulo: se ele não carrega, a seção inteira falha */
+async function secao(nome, fn) {
+  const testes = [];
+  try {
+    await fn((rotulo, corpo) => testes.push([rotulo, corpo]));
+  } catch (e) {
+    falhas++;
+    console.error(`✗ ${nome}: não carregou — ${String(e.message).split('\n')[0]}`);
+    return;
+  }
+  for (const [rotulo, corpo] of testes) {
+    total++;
+    try {
+      await corpo();
+    } catch (e) {
+      falhas++;
+      console.error(`✗ ${nome} › ${rotulo}\n    ${String(e.message).split('\n').join('\n    ')}`);
+    }
+  }
+  if (!falhas) console.log(`ok ${nome}`);
+}
+
+const dia = (i) => new Date(Date.UTC(2025, 11, 1 + i)).toISOString().slice(0, 10);
+const viewer = (contagens) => ({
+  createdAt: '2019-05-01T10:00:00Z',
+  contributionsCollection: {
+    totalCommitContributions: 9,
+    totalRepositoriesWithContributedCommits: 2,
+    contributionCalendar: {
+      totalContributions: contagens.reduce((a, b) => a + b, 0),
+      weeks: [{ contributionDays: contagens.map((n, i) => ({ date: dia(i), contributionCount: n })) }],
+    },
+  },
+});
+
+await secao('agregar', async (teste) => {
+  const { agregar } = await carregar('api/_agregar.ts');
+  teste('contas do ano', () => {
+    const a = agregar(viewer([0, 3, 5, 0, 1]));
+    assert.equal(a.diasAtivos, 3);
+    assert.equal(a.maiorSequencia, 2);
+    assert.deepEqual(a.pico, { data: dia(2), contribuicoes: 5 });
+    assert.equal(a.total, 9);
+    assert.equal(a.commits, 9);
+    assert.equal(a.repositorios, 2);
+  });
+  teste('ano vazio', () => {
+    const a = agregar(viewer([0, 0, 0]));
+    assert.equal(a.maiorSequencia, 0);
+    assert.equal(a.pico.contribuicoes, 0);
+    assert.equal(a.diasAtivos, 0);
+  });
+  teste('desde', () => assert.equal(agregar(viewer([1])).desde, '2019'));
+});
+
+console.log(falhas ? `\n${falhas} falha(s) em ${total} testes` : `\n${total} testes, todos ok`);
+process.exit(falhas ? 1 : 0);

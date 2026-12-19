@@ -5,12 +5,8 @@ import { useReducedMotion } from '~/hooks/useReducedMotion';
 import { useRemoto } from '~/hooks/useRemoto';
 import { useLanguage, useT } from '~/i18n/useLanguage';
 import { EstadoRemoto, type SemDado, Traco } from '../EstadoRemoto';
-import { PerfilExterno } from '../PerfilExterno';
-import comum from '../section.module.css';
-import type { SectionProps } from '../types';
 import { CeuDoAno } from './CeuDoAno';
-import styles from './GithubSection.module.css';
-import { NuvemDeLinguagens } from './NuvemDeLinguagens';
+import styles from './Gerais.module.css';
 
 /** quanto o número grande leva para contar e se encher */
 const CONTA_MS = 1600;
@@ -82,10 +78,7 @@ function Cartaz({ dados, ativo }: { dados: Atividade; ativo: boolean }) {
   );
 }
 
-/**
- * A seção sem o dado: o cartaz com os rótulos da ficha e os valores por chegar,
- * o céu do ano só com a grade de dias, e a nuvem como um círculo vazio.
- */
+/** Sem o dado: o cartaz com os rótulos da ficha e os valores por chegar, e o céu do ano só com a grade de dias. */
 function Molde({ estado }: { estado: SemDado }) {
   const t = useT();
   return (
@@ -110,67 +103,26 @@ function Molde({ estado }: { estado: SemDado }) {
           </dl>
         </div>
         <span className={styles.ceuMolde} />
-        <div className={styles.linguagens}>
-          <span className={styles.nuvemMolde} />
-          <div className={styles.legenda}>
-            <h3 className={styles.linguagensTitulo}>{t.github.linguagens}</h3>
-            <ol className={styles.chips}>
-              {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-                <li key={i}>
-                  <span className={styles.chip}>
-                    <Traco w="55%" />
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
       </div>
     </EstadoRemoto>
   );
 }
 
 /**
- * GitHub: o que o GitHub registrou do último ano, na Trajetória, entre a Carreira
- * e os Projetos.
+ * As estatísticas gerais, no alto de Projetos: o que o GitHub registrou do último ano. Eram a seção
+ * GitHub (Estatísticas) da Trajetória, escolhida na rodada do /inspiration de 29/09/2026: o número
+ * grande se enche de luz e o céu do ano acende atrás de um feixe. **As linguagens saíram daqui**
+ * (01/12/2026, pedido do Lucas): elas aparecem por projeto, na tela das estatísticas do setup.
  *
- * Três peças, escolhidas na rodada do /inspiration de 29/09/2026 e harmonizadas
- * numa física só, **tudo se acende**: o número grande se enche de luz, o céu do
- * ano acende atrás de um feixe, e a linguagem escolhida acende na nuvem.
- *
- * O dado vem de `api/atividade`, uma vez por entrada, sem repetir: o calendário é
- * do dia.
+ * O dado vem de `api/atividade`, uma vez por entrada, sem repetir: o calendário é do dia.
  */
-export function GithubSection({ ativo, indice }: SectionProps) {
-  const t = useT();
+export function Gerais({ ativo }: { ativo: boolean }) {
   const remoto = useRemoto<Atividade>('api/atividade', ativo);
-
+  if (remoto.estado !== 'pronto') return <Molde estado={remoto.estado} />;
   return (
-    <section className={`${comum.secao} ${comum.rolavel} ${styles.secao}`} aria-label={t.nav.github}>
-      <div className={`${comum.bloco} ${styles.bloco}`} data-ativo={ativo || undefined}>
-        <p className={comum.indice}>
-          <span>{indice}</span>
-          <span className={comum.indiceRisco} aria-hidden="true" />
-        </p>
-
-        <div className={comum.cabecalho}>
-          <div className={comum.linhaTitulo}>
-            <h2 className={comum.titulo}>{t.github.titulo}</h2>
-            <PerfilExterno secao="github" />
-          </div>
-          <p className={comum.intro}>{t.github.intro}</p>
-        </div>
-
-        {remoto.estado !== 'pronto' ? (
-          <Molde estado={remoto.estado} />
-        ) : (
-          <div className={styles.conteudo}>
-            <Cartaz dados={remoto.dados} ativo={ativo} />
-            <CeuDoAno dias={remoto.dados.dias} ativo={ativo} total={remoto.dados.total} diasAtivos={remoto.dados.diasAtivos} />
-            {remoto.dados.linguagens.length > 0 && <NuvemDeLinguagens linguagens={remoto.dados.linguagens} ativo={ativo} />}
-          </div>
-        )}
-      </div>
-    </section>
+    <div className={styles.conteudo} data-ativo={ativo || undefined}>
+      <Cartaz dados={remoto.dados} ativo={ativo} />
+      <CeuDoAno dias={remoto.dados.dias} ativo={ativo} total={remoto.dados.total} diasAtivos={remoto.dados.diasAtivos} />
+    </div>
   );
 }

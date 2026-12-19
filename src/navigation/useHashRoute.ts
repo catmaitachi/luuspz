@@ -48,8 +48,6 @@ const SLUG_SECAO: Record<SectionKey, string> = {
   inicio: 'home',
   sobre: 'about',
   projetos: 'projects',
-  experiencia: 'career',
-  github: 'github',
   musica: 'music',
   jogos: 'games',
   filmes: 'films',
@@ -66,14 +64,18 @@ const SLUG_SECAO: Record<SectionKey, string> = {
  *   a seção leva à tela em que ela mora hoje. `journey` era o slug da
  *   experiência, e `education` era a Formação, que virou um bloco do Sobre.
  * - **Os nomes de antes da renomeação** (Identidade, Interesses, Trajetória):
- *   `#dossier` virou `#profile`, e `#journey/work` virou `#journey` (a Carreira
- *   abre a Trajetória).
+ *   `#dossier` virou `#profile`, e `#journey/work` virou `#journey`.
+ * - **A Trajetória sem a Carreira e as Estatísticas** (01/12/2026): `#journey/career`
+ *   e `#journey/github` levam a Projetos, que hoje abre a Trajetória.
  */
 const LADOS_ANTIGOS = new Set(['personal', 'professional']);
 const TELA_ANTIGA: Record<string, TelaKey> = { dossier: 'dossie' };
 const SLUG_ANTIGO: Record<string, SectionKey> = {
-  journey: 'experiencia',
-  work: 'experiencia',
+  // a Carreira e as Estatísticas saíram em 01/12/2026: os endereços delas levam a Projetos
+  journey: 'projetos',
+  work: 'projetos',
+  career: 'projetos',
+  github: 'projetos',
   education: 'sobre',
 };
 

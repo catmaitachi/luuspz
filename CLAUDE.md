@@ -1,4 +1,4 @@
-# Portfólio — arquitetura e decisões
+# Site pessoal — arquitetura e decisões
 
 Documento vivo. **Atualizar sempre que uma camada, seção ou animação for adicionada/alterada.**
 
@@ -45,16 +45,18 @@ para mexer num JSON.
 | `direcao-visual.md` | paleta, tokens de cor, tipo e tempo, cantos chanfrados e o ícone da aba |
 | `motor.md` | `src/engine/`: camadas, contrato de desempenho, constelações, câmera |
 | `cena.md` | o plano de cena por seção e a Super-Nova que o visitante acende |
-| `conteudo.md` | i18n e como acrescentar projeto, experiência, formação ou seção |
+| `conteudo.md` | i18n e como acrescentar projeto, formação ou seção |
 | `dados.md` | `api/` e `src/data/`: Spotify, Steam, Letterboxd e GitHub, e por que não dá do navegador |
 | `navegacao.md` | as telas, o cabeçalho e as listas de subseções, o endereço e o teclado |
-| `entradas.md` | o gesto de entrada de cada seção, a órbita da Carreira e a decifragem da bio |
+| `entradas.md` | o gesto de entrada de cada seção e a decifragem de texto |
 | `hud.md` | anéis, mira, versão, o cabeçalho no HUD, a barra de progressão e o medidor da supernova |
 | `responsivo.md` | tokens por componente e o contrato do topo |
 | `tipografia.md` | seleção de texto e parágrafos justificados |
-| `secoes.md` | Sobre, Projetos, Trajetória e Contato, uma a uma |
+| `secoes.md` | Sobre, Projetos, Música, Jogos, Filmes e Contato, uma a uma |
+| `setup.md` | o setup 3D da Trajetória: o modelo, a câmera, as telas em perspectiva e os canais |
 | `acessibilidade.md` | aria, foco, tabulação e `inert` |
 | `react.md` | o que a revisão com React Doctor fixou, e os falsos positivos aceitos |
 | `vhs.md` | o gesto de segurar para o VHS da versão nova (`<luuspz-vhs>`) |
-| `banner.md` | o banner 3D do `/banner/`: a direção, o contrato dos modelos, a régua e o orçamento |
+| `motor3d.md` | o motor 3D genérico: o núcleo, o `Rig`, `acompanhar` e a régua |
+| `banner.md` | o banner 3D do `/banner/`: a direção, o contrato dos modelos, a câmera e o orçamento |
 | `pendencias.md` | o que está em aberto no conteúdo e no código |

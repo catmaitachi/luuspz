@@ -33,7 +33,7 @@ import {
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 import { Matrix3, Matrix4, Quaternion, Vector3 } from 'three';
-import { fatiaDe, validarContrato } from './banner/contrato.mjs';
+import { ehTela, fatiaDe, validarContrato } from './banner/contrato.mjs';
 
 const CONTRATOS = 'scripts/banner/contratos';
 
@@ -426,7 +426,7 @@ export async function processar(doc, contrato, { ossos = {} } = {}) {
       const nomeMaterial = origem?.getName() ?? '';
       const emissivo = origem?.getEmissiveFactor().some((v) => v > 0);
       const fatia =
-        fatiaDe(contrato, { material: nomeMaterial, malha: no.getName() }) ??
+        fatiaDe(contrato, { material: nomeMaterial, malha: no.getName(), no: no.getName() }) ??
         fatiaDe(contrato, { material: nomeMaterial, malha: malha.getName() }) ??
         (contrato.modo === 'cor' ? (emissivo ? 'aceso' : 'cor') : null);
       if (!fatia) {
@@ -450,7 +450,8 @@ export async function processar(doc, contrato, { ossos = {} } = {}) {
         continue;
       }
       if (fatia !== 'textura' && fatia !== 'neon') {
-        vestir(prim, origem, material(fatia, (m) => m));
+        // a tela sai preta: quem a pinta é o HTML encaixado nela
+        vestir(prim, origem, material(fatia, (m) => (ehTela(fatia) ? m.setBaseColorFactor([0, 0, 0, 1]) : m)));
         continue;
       }
       // um material por atlas de origem: juntar atlas diferentes embaralharia as UVs
@@ -524,7 +525,8 @@ export async function processar(doc, contrato, { ossos = {} } = {}) {
   // quem paga o corte é o resto (rodas, luzes, pinças). A razão vale por primitiva, e o que
   // não tem o que cortar (uma caixa) estoura a conta, então repete até caber.
   const teto = contrato.orcamento.triangulos;
-  const poupada = (prim) => ['pintura', 'vidro'].includes(prim.getMaterial().getName());
+  // a tela também: são 4 vértices, e a cena lê os cantos dela
+  const poupada = (prim) => ['pintura', 'vidro'].includes(prim.getMaterial().getName()) || ehTela(prim.getMaterial().getName());
   // o que a cena desenha: cada primitiva vezes os nós que a usam (o join vai desdobrá-las)
   const vezes = usos(doc);
   const conta = (prims) => prims.reduce((n, p) => n + (p.getIndices().getCount() / 3) * (vezes.get(p) ?? 0), 0);
@@ -642,7 +644,9 @@ async function principal(args) {
       if (bytes.byteLength > contrato.orcamento.bytes) {
         throw new Error(`${id}: ${bytes.byteLength} bytes, e o orçamento é ${contrato.orcamento.bytes}`);
       }
-      writeFileSync(`${SAIDA}/${id}.glb`, bytes);
+      const destino = contrato.destino ?? SAIDA;
+      mkdirSync(destino, { recursive: true });
+      writeFileSync(`${destino}/${id}.glb`, bytes);
       console.log(`✓ ${id}: ${Math.round(triangulos(doc))} triângulos, ${primitivas(doc).length} primitivas, ${(bytes.byteLength / 1024).toFixed(0)} kB`);
     } catch (e) {
       erros++;

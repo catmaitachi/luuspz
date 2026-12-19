@@ -3,8 +3,6 @@
     "inicio": "Início",
     "sobre": "Sobre mim",
     "projetos": "Projetos pessoais",
-    "experiencia": "Carreira",
-    "github": "Estatísticas",
     "musica": "Música",
     "jogos": "Jogos",
     "filmes": "Filmes",
@@ -152,13 +150,16 @@
   "projetos": {
     "titulo": "Projetos pessoais",
     "intro": "Feito com carinho.",
+    "anterior": "Projeto anterior",
+    "proximo": "Próximo projeto",
+    "verDePerto": { "projeto": "ver o site de perto", "estatisticas": "ver os números de perto" },
+    "voltar": "voltar à mesa",
     "vazio": "Nenhum projeto selecionado ainda.",
     "codigo": "ver código",
     "aoVivo": "ver ao vivo",
     "atividade": "Commits nos últimos doze meses",
     "arquivado": "Arquivado",
     "linguagens": "Linguagens",
-    "outros": "Outros projetos",
     "rodando": "rodando ao vivo",
     "pausado": "pausado",
     "carregando": "carregando o site",
@@ -260,8 +261,6 @@
   },
 
   "github": {
-    "titulo": "Estatísticas",
-    "intro": "O que o GitHub registrou do meu último ano.",
     "commits": "commits no último ano",
     "rotulos": {
       "contribuicoes": "contribuições",
@@ -276,40 +275,9 @@
     "menos": "menos",
     "mais": "mais",
     "dia": "{data} · {n}",
-    "ceuA11y": "{n} contribuições em {dias} dias com código no último ano",
-    "linguagens": "Linguagens de todo o código que publiquei",
-    "doCodigo": "{n}% do código",
-    "quantas": "{n} linguagens",
-    "aponte": "aponte ou escolha uma"
+    "ceuA11y": "{n} contribuições em {dias} dias com código no último ano"
   },
 
-  "experiencia": {
-    "titulo": "Carreira",
-    "intro": "Minhas responsabilidades ao longo do tempo.",
-    "tipos": {
-      "extensao": "Extensão",
-      "freela": "Freelance",
-      "emprego": "Emprego"
-    },
-    "cracha": { "desde": "desde" },
-    "janela": {
-      "anterior": "Evento anterior",
-      "posterior": "Próximo evento"
-    },
-    "lista": [
-      {
-        "key": "clinplay",
-        "cargo": "Scrum Master",
-        "org": "ClinPlaY",
-        "url": "https://clinplay.com",
-        "periodo": "2026.06",
-        "tipo": "extensao",
-        "texto": "Uma plataforma de fisioterapia gamificada e acessível, que acompanha o paciente fora do consultório. Como Scrum Master, conduzi o time na elicitação de requisitos e no backlog, e fechei o escopo de cada sprint. Também fui dev fullstack: fiz o design e boa parte da implementação do front e do back, e modelei os dados da plataforma.",
-        "stack": ["React", "TypeScript", "Java", "Spring Boot"],
-        "logo": "clinplay"
-      }
-    ]
-  },
 
   "contato": {
     "titulo": "Vamos conversar",
@@ -351,10 +319,14 @@
 
   "rodape": { "pesado": "A próxima seção exige mais processamento." },
   "a11y": {
+    "setup": "Uma mesa com dois monitores e um computador, desenhada em linhas de luz",
     "rodape": "Um carro parado no acostamento de uma estrada no deserto, à noite, com um posto de gasolina aceso ao fundo",
     "secoes": "Seções",
     "previa": "O site de {nome}",
     "destaques": "Projetos em destaque",
+    "telaProjeto": "Tela com o site de {nome}",
+    "telaEstatisticas": "Tela com os números de {nome}",
+    "canal": "Na tela: {nome}",
     "canais": "Canais de contato",
     "retrato": "Retrato",
     "emBreve": "{rede} (em breve)",

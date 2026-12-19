@@ -1,0 +1,29 @@
+{
+  "id": "gaming-setup",
+  "tipo": "cenario",
+  "origem": "assets-src/gaming-setup/scene.gltf",
+  "destino": "src/setup/modelos",
+  "modo": "cor",
+  "remover": ["Cube_Cube.001_10"],
+  "mapa": {
+    "porNo": {
+      "Object_13": "tela_projeto",
+      "Object_18": "tela_estatisticas"
+    }
+  },
+  "ajuste": {
+    "rotacao": [0, -90, 0],
+    "comprimento": 1.05
+  },
+  "credito": {
+    "titulo": "Gaming Setup (low-poly)",
+    "autor": "LagzDesign",
+    "url": "https://sketchfab.com/3d-models/gaming-setup-low-poly-caffb0d42a594ac2b67970af07d10a5f",
+    "licenca": "CC-BY-4.0"
+  },
+  "orcamento": {
+    "triangulos": 8000,
+    "primitivas": 12,
+    "bytes": 400000
+  }
+}

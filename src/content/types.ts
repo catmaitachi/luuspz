@@ -23,8 +23,6 @@ export type SectionKey =
   | 'inicio'
   | 'sobre'
   | 'projetos'
-  | 'experiencia'
-  | 'github'
   | 'musica'
   | 'jogos'
   | 'filmes'
@@ -42,12 +40,6 @@ export type SectionKey =
 export type TelaKey = 'dossie' | 'hobbies' | 'trajetoria';
 
 export type EstadoFormacao = 'concluido' | 'cursando' | 'pretensao';
-
-/**
- * As três categorias da Trajetória: extensão, freelance e o trabalho
- * remunerado constante, do estágio à CLT.
- */
-export type TipoExperiencia = 'extensao' | 'freela' | 'emprego';
 
 /** Etapas cumpridas de um total — a fração que preenche a barra de `cursando`. */
 export interface ProgressoFormacao {
@@ -120,31 +112,6 @@ export interface Atributo {
   nivel: number;
 }
 
-/**
- * Um ponto da Trajetória: um trabalho de verdade, com o cargo, onde foi, o que
- * foi e com o quê.
- */
-export interface Experiencia {
-  key: string;
-  /** o título da ficha */
-  cargo: string;
-  /** a empresa ou o projeto, sob o cargo */
-  org: string;
-  /** o endereço da empresa ou do projeto; com ele, o subtítulo vira link */
-  url?: string;
-  /** formato ano.mês: é o rótulo do nó na curva, e só lá */
-  periodo: string;
-  tipo: TipoExperiencia;
-  /** o texto da ficha, um parágrafo contado como a bio */
-  texto: string;
-  /** até 5 são exibidos */
-  stack: string[];
-  /**
-   * Casa com uma chave de LOGOS (assets.ts): a marca apagada no canto da ficha.
-   * Ausente = ficha sem marca.
-   */
-  logo?: string;
-}
 
 export interface Dictionary {
   nav: Record<SectionKey, string>;
@@ -209,6 +176,12 @@ export interface Dictionary {
   projetos: {
     titulo: string;
     intro: string;
+    /** os passos entre os canais do setup */
+    anterior: string;
+    proximo: string;
+    /** os botões que levam a câmera a uma tela, e o que a traz de volta */
+    verDePerto: { projeto: string; estatisticas: string };
+    voltar: string;
     /** a seção sem nenhum repositório escolhido */
     vazio: string;
     codigo: string;
@@ -218,7 +191,6 @@ export interface Dictionary {
     arquivado: string;
     linguagens: string;
     /** o título em cima das gavetas, quando há destaques antes delas */
-    outros: string;
     /** o estado na barra da sessão: o site rodando, pausado, e enquanto carrega */
     rodando: string;
     pausado: string;
@@ -333,9 +305,8 @@ export interface Dictionary {
     vazio: string;
   };
   /** a seção GitHub, na Trajetória (ver `secoes.md`) */
+  /** as estatísticas gerais no alto de Projetos (eram a seção GitHub) */
   github: {
-    titulo: string;
-    intro: string;
     /** o rótulo do número grande */
     commits: string;
     rotulos: {
@@ -356,22 +327,6 @@ export interface Dictionary {
     dia: string;
     /** o resumo do céu para quem não o vê; aceita `{n}` e `{dias}` */
     ceuA11y: string;
-    linguagens: string;
-    /** aceita `{n}` */
-    doCodigo: string;
-    /** o cabeçalho da legenda sem nada em foco; `quantas` aceita `{n}` */
-    quantas: string;
-    aponte: string;
-  };
-  experiencia: {
-    titulo: string;
-    intro: string;
-    /** `Record` total: uma categoria nova quebra o build até ter nome nos dois idiomas */
-    tipos: Record<TipoExperiencia, string>;
-    /** o rótulo do crachá e a palavra antes do período, na ficha */
-    cracha: { desde: string };
-    janela: { anterior: string; posterior: string };
-    lista: Experiencia[];
   };
   contato: {
     titulo: string;
@@ -428,6 +383,8 @@ export interface Dictionary {
   /** o rodapé 3D da Identidade: o aviso que fica no lugar dele na faixa 0 da qualidade (ver `Rodape`) */
   rodape: { pesado: string };
   a11y: {
+    /** a cena 3D do setup da Trajetória, que é desenho (`role="img"`) */
+    setup: string;
     /** a cena 3D do rodapé da Identidade, que é desenho (`role="img"`) */
     rodape: string;
     secoes: string;
@@ -435,6 +392,10 @@ export interface Dictionary {
     previa: string;
     /** o nome do grupo de abas da sessão de projetos */
     destaques: string;
+    /** as telas do setup, com `{nome}`; e o anúncio da troca de canal */
+    telaProjeto: string;
+    telaEstatisticas: string;
+    canal: string;
     canais: string;
     retrato: string;
     /** o canal que ainda não tem endereço; aceita `{rede}` */
@@ -488,10 +449,10 @@ export interface Shared {
   perfis: Partial<Record<SectionKey, Perfil>>;
   /**
    * Os repositórios da seção Projetos, como `dono/nome`. Os `destaques` têm site
-   * no ar e viram as abas da sessão; os `outros` são as gavetas. As duas listas
-   * vazias, a seção diz que nada foi selecionado ainda e não busca nada.
+   * no ar, e cada um é um canal do setup. Vazia, a seção diz que nada foi
+   * selecionado ainda e não busca nada.
    */
-  projetos: { destaques: string[]; outros: string[] };
+  projetos: { destaques: string[] };
   canais: Canal[];
   logos: Record<string, { escala: number }>;
   /** "AAAA-MM-DD": o nível e o XP da ficha do Sobre saem da conta, e não do dicionário */

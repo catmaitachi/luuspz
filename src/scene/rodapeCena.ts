@@ -5,7 +5,7 @@
  * `.glb` ficam fora do pacote principal e só baixam quando a rolagem da
  * Identidade chega perto do fim.
  */
-import { escolherArte, type Arte } from '~/banner/arte';
+import { escolherArte, type Arte } from '~/motor3d/arte';
 import { CARROS } from '~/banner/carros';
 import { CARRO_PADRAO } from '~/banner/catalogo';
 import { Carro } from '~/banner/carro';
@@ -14,7 +14,7 @@ import { NOITE } from '~/banner/hora';
 import { criarBanner, type Banner } from '~/banner/index';
 import urlPosto from '~/banner/modelos/posto.glb?url';
 import { PECAS_URL } from '~/banner/pecas';
-import type { Credito } from '~/banner/tipos';
+import type { Credito } from '~/motor3d/tipos';
 
 export interface OpcoesCena {
   arte: Arte;
@@ -37,7 +37,7 @@ export function montarCena(canvas: HTMLCanvasElement, o: OpcoesCena): Promise<Ba
   const consulta = new URLSearchParams(location.search);
   // só em desenvolvimento: `?arte=` troca o visual, para comparar as variantes sobre o espaço do site
   const arte = import.meta.env.DEV && consulta.has('arte') ? escolherArte(consulta.get('arte')) : o.arte;
-  return criarBanner(canvas, [Cenario(urlPosto, PECAS_URL), Carro(CARROS[CARRO_PADRAO])], {
+  return criarBanner(canvas, [Cenario(urlPosto, PECAS_URL, NOITE), Carro(CARROS[CARRO_PADRAO], NOITE)], {
     hora: NOITE,
     arte,
     transparente: true,

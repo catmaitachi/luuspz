@@ -1,52 +1,24 @@
 <div align="center">
 
-<pre>
-~/
-
-█▀█ █▀█ █▀▄ ▀█▀ █▀▀ █▀█ █   █ █▀█
-█▀▀ █ █ █▀▄  █  █▀▀ █ █ █   █ █ █
-▀   ▀▀▀ ▀ ▀  ▀  ▀   ▀▀▀ ▀▀▀ ▀ ▀▀▀
-by Catmaitachi
-</pre>
-
 **[luuspz.dev](https://luuspz.dev)**
 
 ![React](https://img.shields.io/badge/React-000000?style=flat-square&logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-000000?style=flat-square&logo=typescript&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-000000?style=flat-square&logo=vite&logoColor=white) ![Claude Code](https://img.shields.io/badge/Claude%20Code-000000?style=flat-square&logo=claude&logoColor=white)
 
 </div>
 
-## Ideia principal
-
-O portifólio é uma SPA com temática espacial, ele contem sessões de informações sobre mim, meus projetos, trajetória/experiência profissional e contato.
-
-A ideia é que o portifólio seja uma experiência visualmente rica, com animações e interações que o tornam exclusivo e estiloso mas sem perder a simplicidade e a clareza de navegação.
+Meu site pessoal: quem eu sou, do que eu gosto (música, jogos e filmes, lidos ao vivo), o que eu
+construo e por onde passei. É uma SPA de temática espacial, em português e inglês.
 
 ## O projeto por dentro
 
 ```
-portifolio/
-├─ api/                 funções sem servidor (Vercel): Spotify, Steam e Letterboxd
-├─ docs/                requisitos e histórias de usuário
-├─ public/              o que é servido como está (o ícone da aba)
-├─ scripts/             utilitários de linha de comando (i18n, token do Spotify)
-└─ src/
-   ├─ assets/           imagens, logos e ícones versionados pelo Vite
-   ├─ components/       peças genéricas, usadas por mais de uma seção
-   ├─ content/          os dicionários, os tipos do conteúdo e o registro de imagens
-   ├─ data/             a forma dos dados de fora, do jeito que a interface os consome
-   ├─ engine/           motor de cena em canvas 2D, uma camada por elemento visual
-   ├─ hooks/            hooks transversais (movimento reduzido, setas, escala que cabe)
-   ├─ hud/              anéis, mira, seletor de idioma, versão, avisos
-   ├─ i18n/             idioma corrente, detecção e persistência
-   ├─ navigation/       rolagem por seções, teclado, menu, endereço e título da aba
-   ├─ scene/            a ponte entre o React e o motor, e a cena de cada seção
-   ├─ sections/         uma pasta por seção da página
-   └─ styles/           reset e os tokens que o HUD e as seções compartilham
+├─ api/                 funções sem servidor (Vercel): Spotify, Steam, Letterboxd, GitHub e outras
+├─ public/              o que é servido como está
+├─ scripts/             utilitários de linha de comando (checagens, modelos 3D, token do Spotify)
+└─ src/                 a interface, o motor de cena em canvas e as cenas 3D
 ```
 
-A dependência aponta sempre para baixo: `sections` conhece `content` e `hooks`, `engine` não conhece
-nada do projeto, e **nenhuma seção importa outra**. O detalhe de cada camada está em
-[CLAUDE.md](./CLAUDE.md).
+As camadas e as decisões estão em [CLAUDE.md](./CLAUDE.md) e em [`.claude/rules/`](./.claude/rules/).
 
 ## Rodando
 
@@ -65,21 +37,10 @@ npm run dev
 
 ## Editando o conteúdo
 
-Todo o texto e os dados do portfólio vivem em [`src/content/`](./src/content/) — nenhuma edição de
-conteúdo exige mexer em componente:
+Todo o texto e os dados do site vivem em [`src/content/`](./src/content/):
 
-* [`pt.json`](./src/content/pt.json) e [`en.json`](./src/content/en.json) — todo o texto, nos dois idiomas;
-* [`shared.json`](./src/content/shared.json) — o que não muda entre idiomas (ordem das seções, canais, escala dos logos);
-* [`assets.ts`](./src/content/assets.ts) — registro das imagens.
+* [`pt.json`](./src/content/pt.json) e [`en.json`](./src/content/en.json): todo o texto, nos dois idiomas;
+* [`shared.json`](./src/content/shared.json): o que não muda entre idiomas;
+* [`assets.ts`](./src/content/assets.ts): registro das imagens.
 
-O passo a passo para adicionar projeto, experiência, formação ou seção está em
-[CLAUDE.md](./CLAUDE.md#editar-o-conteúdo).
-
-## Wireframes
-
-![Wireframes](./imgs/wireframes.jpg)
-
-## Documentação
-
-* [CLAUDE.md](./CLAUDE.md) — arquitetura, decisões e guia de conteúdo.
-* [Requisitos](./docs/requisitos.md) — requisitos funcionais e não funcionais.
+O passo a passo está em [`conteudo.md`](./.claude/rules/conteudo.md).

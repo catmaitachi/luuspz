@@ -7,9 +7,6 @@ import type { Atividade } from '../src/data/types.js';
 export const CONSULTA = `query {
   viewer {
     createdAt
-    repositories(ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false, first: 100) {
-      nodes { languages(first: 10, orderBy: { field: SIZE, direction: DESC }) { edges { size node { name } } } }
-    }
     contributionsCollection {
       totalCommitContributions
       totalRepositoriesWithContributedCommits
@@ -20,7 +17,6 @@ export const CONSULTA = `query {
 
 export interface Viewer {
   createdAt: string;
-  repositories: { nodes: { languages: { edges: { size: number; node: { name: string } }[] } | null }[] };
   contributionsCollection: {
     totalCommitContributions: number;
     totalRepositoriesWithContributedCommits: number;
@@ -49,8 +45,8 @@ export async function buscarViewer(token: string): Promise<Viewer> {
   return v;
 }
 
-/** O ano sem as linguagens: os ícones delas são buscados só pela `api/atividade`. */
-export type Ano = Omit<Atividade, 'linguagens'>;
+/** O ano, o mesmo para o site e para o README. */
+export type Ano = Atividade;
 
 export function agregar(v: Viewer): Ano {
   const c = v.contributionsCollection;

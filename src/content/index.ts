@@ -32,11 +32,9 @@ export const NASCIMENTO = shared.nascimento;
  *
  * Mora em `shared.json`, e não num dicionário, porque é a mesma escolha nos dois
  * idiomas; o que o GitHub diz de cada um chega em tempo de execução
- * (`api/github`). `DESTAQUES` são os que têm site e viram as abas da sessão;
- * `PROJETOS` são todos, os destaques primeiro, que é a ordem da seção.
+ * (`api/github`). `DESTAQUES` são os que têm site, e cada um é um canal do setup.
  */
 export const DESTAQUES = shared.projetos.destaques;
-export const PROJETOS = [...DESTAQUES, ...shared.projetos.outros.filter((p) => !DESTAQUES.includes(p))];
 
 /** A tela em que o site abre, e a que recebe qualquer endereço que não se entende. */
 export const TELA_PADRAO: TelaKey = TELAS[0].key;
@@ -68,7 +66,6 @@ export type {
   DadoPessoal,
   Dictionary,
   EstadoFormacao,
-  Experiencia,
   Formacao,
   Lang,
   Perfil,
@@ -76,7 +73,6 @@ export type {
   Shared,
   Tela,
   TelaKey,
-  TipoExperiencia,
 } from './types';
 export { ICONES, LOGOS, RETRATO } from './assets';
 export { urlExterna } from './links';

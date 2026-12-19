@@ -3,8 +3,6 @@
     "inicio": "Home",
     "sobre": "About me",
     "projetos": "Side projects",
-    "experiencia": "Career",
-    "github": "Statistics",
     "musica": "Music",
     "jogos": "Games",
     "filmes": "Films",
@@ -152,13 +150,16 @@
   "projetos": {
     "titulo": "Side projects",
     "intro": "Made with care.",
+    "anterior": "Previous project",
+    "proximo": "Next project",
+    "verDePerto": { "projeto": "see the site up close", "estatisticas": "see the numbers up close" },
+    "voltar": "back to the desk",
     "vazio": "No project selected yet.",
     "codigo": "see the code",
     "aoVivo": "see it live",
     "atividade": "Commits in the last twelve months",
     "arquivado": "Archived",
     "linguagens": "Languages",
-    "outros": "Other projects",
     "rodando": "running live",
     "pausado": "paused",
     "carregando": "loading the site",
@@ -260,8 +261,6 @@
   },
 
   "github": {
-    "titulo": "Statistics",
-    "intro": "What GitHub recorded of my last year.",
     "commits": "commits in the last year",
     "rotulos": {
       "contribuicoes": "contributions",
@@ -276,40 +275,9 @@
     "menos": "less",
     "mais": "more",
     "dia": "{data} · {n}",
-    "ceuA11y": "{n} contributions across {dias} days with code in the last year",
-    "linguagens": "Languages across all the code I've published",
-    "doCodigo": "{n}% of the code",
-    "quantas": "{n} languages",
-    "aponte": "point to or pick one"
+    "ceuA11y": "{n} contributions across {dias} days with code in the last year"
   },
 
-  "experiencia": {
-    "titulo": "Career",
-    "intro": "My responsibilities over time.",
-    "tipos": {
-      "extensao": "Extension",
-      "freela": "Freelance",
-      "emprego": "Employment"
-    },
-    "cracha": { "desde": "since" },
-    "janela": {
-      "anterior": "Previous event",
-      "posterior": "Next event"
-    },
-    "lista": [
-      {
-        "key": "clinplay",
-        "cargo": "Scrum Master",
-        "org": "ClinPlaY",
-        "url": "https://clinplay.com",
-        "periodo": "2026.06",
-        "tipo": "extensao",
-        "texto": "A gamified, accessible physiotherapy platform that follows the patient outside the clinic. As Scrum Master, I led the team through requirements elicitation and the backlog, and set the scope of each sprint. I also worked as a full-stack developer: I did the design and much of the implementation of the front end and the back end, and modeled the data the platform runs on.",
-        "stack": ["React", "TypeScript", "Java", "Spring Boot"],
-        "logo": "clinplay"
-      }
-    ]
-  },
 
   "contato": {
     "titulo": "Let's talk",
@@ -351,10 +319,14 @@
 
   "rodape": { "pesado": "The next section needs more processing power." },
   "a11y": {
+    "setup": "A desk with two monitors and a computer, drawn in lines of light",
     "rodape": "A car parked on the shoulder of a desert road at night, with a lit gas station behind it",
     "secoes": "Sections",
     "previa": "The {nome} website",
     "destaques": "Featured projects",
+    "telaProjeto": "Screen with {nome}'s site",
+    "telaEstatisticas": "Screen with {nome}'s numbers",
+    "canal": "On screen: {nome}",
     "canais": "Contact channels",
     "retrato": "Portrait",
     "emBreve": "{rede} (coming soon)",

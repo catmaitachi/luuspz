@@ -116,5 +116,15 @@ await secao('svg', async (teste) => {
   });
 });
 
+await secao('opcoes', async (teste) => {
+  const { opcoes } = await carregar('api/estatisticas.ts');
+  teste('padrão', () => assert.deepEqual(opcoes('/api/estatisticas'), { tema: 'escuro', lang: 'pt' }));
+  teste('sem url', () => assert.deepEqual(opcoes(undefined), { tema: 'escuro', lang: 'pt' }));
+  teste('tema e língua', () => assert.deepEqual(opcoes('/api/estatisticas?tema=claro&lang=en'), { tema: 'claro', lang: 'en' }));
+  teste('valor estranho cai no padrão', () =>
+    assert.deepEqual(opcoes('/api/estatisticas?tema=CLARO&lang=xx&usuario=x'), { tema: 'escuro', lang: 'pt' }));
+  teste('repetido vale o primeiro', () => assert.deepEqual(opcoes('/api/estatisticas?tema=claro&tema=escuro'), { tema: 'claro', lang: 'pt' }));
+});
+
 console.log(falhas ? `\n${falhas} falha(s) em ${total} testes` : `\n${total} testes, todos ok`);
 process.exit(falhas ? 1 : 0);

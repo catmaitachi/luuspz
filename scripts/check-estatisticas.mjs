@@ -77,5 +77,44 @@ await secao('agregar', async (teste) => {
   teste('desde', () => assert.equal(agregar(viewer([1])).desde, '2019'));
 });
 
+await secao('svg', async (teste) => {
+  const { agregar } = await carregar('api/_agregar.ts');
+  const { desenhar, reserva } = await carregar('api/_svg.ts');
+  // 367 dias: a semana de hoje pela metade, como o GitHub devolve
+  const ano = (f) => agregar(viewer(Array.from({ length: 367 }, (_, i) => f(i))));
+  const cheio = { ...ano((i) => (i * 7) % 11), commits: 12345 };
+  const vazio = ano(() => 0);
+  const limpo = (svg) => {
+    assert.match(svg, /^<svg[^>]+viewBox="/);
+    assert.match(svg, /@font-face/);
+    for (const proibido of [/<script/i, /\son[a-z]+=/i, /href="http/i, /NaN/, /undefined/]) assert.doesNotMatch(svg, proibido);
+    assert.ok(Buffer.byteLength(svg) < 100_000, `${Buffer.byteLength(svg)} bytes`);
+  };
+
+  teste('limpo e pequeno', () => {
+    for (const tema of ['claro', 'escuro']) for (const lang of ['pt', 'en']) limpo(desenhar(cheio, tema, lang));
+  });
+  teste('uma estrela por dia, com a semana pela metade', () =>
+    assert.equal(desenhar(cheio, 'escuro', 'pt').match(/<circle/g).length, 367));
+  teste('número grande formatado', () => {
+    assert.match(desenhar(cheio, 'escuro', 'pt'), /12\.345/);
+    assert.match(desenhar(cheio, 'escuro', 'en'), /12,345/);
+  });
+  teste('textos da língua', () => {
+    assert.match(desenhar(cheio, 'escuro', 'pt'), /commits no último ano/);
+    assert.match(desenhar(cheio, 'escuro', 'en'), /commits in the last year/);
+  });
+  teste('ano vazio', () => limpo(desenhar(vazio, 'escuro', 'pt')));
+  teste('temas', () => {
+    assert.match(desenhar(cheio, 'escuro', 'pt'), /fill="#0a0a0a"/);
+    assert.match(desenhar(cheio, 'claro', 'pt'), /fill="#fff"/);
+  });
+  teste('reserva', () => {
+    const r = reserva('escuro', 'pt');
+    limpo(r);
+    assert.match(r, /commits no último ano/);
+  });
+});
+
 console.log(falhas ? `\n${falhas} falha(s) em ${total} testes` : `\n${total} testes, todos ok`);
 process.exit(falhas ? 1 : 0);

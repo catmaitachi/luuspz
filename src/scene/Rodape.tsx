@@ -19,10 +19,10 @@ import styles from './Rodape.module.css';
 export const ARTE: Arte = 'luz';
 
 /** a régua do céu na faixa 0 esconde o rodapé (CSS), e aí ele não pesa em nada */
-export const faixaZero = () => document.querySelector<HTMLCanvasElement>('canvas[data-qualidade]')?.dataset.qualidade === '0';
+const faixaZero = () => document.querySelector<HTMLCanvasElement>('canvas[data-qualidade]')?.dataset.qualidade === '0';
 
 /** o realce dos créditos só com mouse e movimento; sem eles, fica a lista do menu de opções */
-export const comRealce = (reduzido: boolean) => !reduzido && matchMedia('(hover: hover)').matches;
+const comRealce = (reduzido: boolean) => !reduzido && matchMedia('(hover: hover)').matches;
 
 /**
  * O chão da Identidade: a cena do `/banner/` à noite, depois do Contato.
@@ -64,7 +64,6 @@ export function Rodape({ ativa }: { ativa: boolean }) {
   });
 
   useEffect(() => {
-    creditos.emVista('rodape', ativa);
     banner.current?.pausar(!ativa);
     qualidade.suspender(!!banner.current && ativa && aVista.current && !faixaZero());
     // nas outras telas o céu e as figuras são os de sempre; de volta, voltam para onde a rolagem os deixou
@@ -116,7 +115,7 @@ export function Rodape({ ativa }: { ativa: boolean }) {
           pausado: !ativaRef.current,
           olhar,
           sinal: controle.signal,
-          aoCreditar: (c) => creditos.creditar('rodape', c),
+          aoCreditar: creditos.creditar,
           aoApontar: creditos.apontar,
           aoAbrir: (url) => window.open(url, '_blank', 'noopener,noreferrer'),
           aoOlhar: (v) => {

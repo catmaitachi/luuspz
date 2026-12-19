@@ -31,12 +31,13 @@ projeto que roda fora do navegador.
 | `api/github.ts` | `GITHUB_TOKEN` | 1h | os repositórios de `shared.json → projetos`, com atividade, linguagens e números |
 | `api/minecraft.ts` | `MINECRAFT_USER` (não é segredo: o nick) | 1h (e um dia servida velha) | o nome como o jogo o escreve, a skin, o modelo (slim ou largo) e a capa |
 | `api/riot.ts` | `RIOT_API_KEY`, `RIOT_ID` (`nome#tag`, **entre aspas** no `.env`), `RIOT_REGIAO` (`br1`…) | 5min | o perfil, as três maiores maestrias e as seis últimas partidas (`Liga`) |
-| `api/atividade.ts` | `GITHUB_TOKEN` | 1h | o último ano no GitHub (calendário, contagens, sequência, pico) |
+| `api/atividade.ts` | `GITHUB_TOKEN` | 1h | o último ano no GitHub (calendário, contagens, sequência, pico) e o peso das linguagens |
 | `api/estatisticas.ts` | `GITHUB_TOKEN` | 1h (+1 dia servindo o velho) | o mesmo ano como **SVG**, para o README do perfil (`?tema=claro\|escuro&lang=pt\|en`) |
 
 **A conta de `api/atividade` é a do token (`viewer`)**, nunca um parâmetro: com o login na query,
 qualquer um usaria o token do site para consultar qualquer perfil. O que é privado entra só como
-número (o calendário conta sem dizer onde). O número depende das permissões do token: um *fine-grained* só de leitura pública conta menos
+número (o calendário conta sem dizer onde), e as linguagens vêm só dos repositórios públicos que não
+são fork. O número depende das permissões do token: um *fine-grained* só de leitura pública conta menos
 contribuição privada que um token pessoal completo (401 contra 471 em 29/09/2026).
 
 **A conta do ano mora em `api/_agregar.ts`** (a consulta, `buscarViewer` e `agregar`), e as duas
@@ -51,8 +52,11 @@ escolhe com `<picture>`. A Plex Mono vai embutida (`api/_fonte.ts`, gerado por
 `scripts/estatisticas-fonte.sh`: rode de novo se um texto de `github` mudar, e copie o texto novo em
 `TEXTOS`, no `_svg.ts`). Teste: `npm run check:estatisticas`.
 
-**As linguagens e os ícones do Iconify saíram** (01/12/2026): as linguagens aparecem por projeto, de
-`api/github`.
+**Ela também busca os ícones das linguagens**, no Iconify (`api.iconify.design`, sem chave), uma
+chamada por conjunto da cascata com todos os nomes de uma vez e 4s de limite: o Devicon simplificado,
+depois o original. Os nomes do Linguist que o Devicon escreve diferente estão em `APELIDOS` (CSS →
+`css3`, Shell → `bash`...); o resto se acha pelo próprio nome. Falhar ali não derruba a resposta: a
+linguagem só vem sem ícone, e a seção desenha a sigla.
 
 **A Mojang responde sem chave, mas sem CORS**, e é só por isso que `api/minecraft` existe. São duas
 chamadas (o nome vira o UUID, e o perfil do UUID traz as texturas num JSON em base64), e **as imagens

@@ -1,0 +1,244 @@
+/**
+ * O maço de crachás da Carreira: um cordão, todos os crachás nele, o da frente em
+ * cor cheia e os de trás recuando, com o período numa orelha embaixo.
+ */
+
+@keyframes chega {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: scale(0.86);
+  }
+}
+
+.palco {
+  position: relative;
+  /* as orelhas dos de trás descem abaixo do da frente */
+  padding-bottom: calc(var(--orelhas) * 16px + 24px);
+  cursor: grab;
+  /* o arraste vertical continua rolando a página; o de lado balança */
+  touch-action: pan-y;
+}
+
+.palco:active {
+  cursor: grabbing;
+}
+
+.pendulo {
+  display: grid;
+  justify-items: center;
+  transform-origin: 50% 0;
+}
+
+/* a fita é impressa, como toda fita de crachá: o nome correndo em pé */
+.fita {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: var(--fita-h);
+  overflow: hidden;
+  border-inline: 1px solid var(--linha-forte);
+}
+
+.fita::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  color: var(--tx-marcador);
+  font-size: 7px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  content: attr(data-texto);
+  transform: translateX(-50%);
+}
+
+.presilha {
+  display: block;
+  width: 30px;
+  height: 12px;
+  margin-top: -1px;
+  border: 1px solid var(--linha-acesa);
+  border-radius: 2px;
+}
+
+.maco {
+  display: grid;
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* a entrada pende de `data-ativo`, como a das outras seções; o `rotate` do pendulo é do rAF */
+[data-ativo] .maco {
+  animation: chega 0.9s var(--ease-entrada) 0.3s backwards;
+}
+
+.carta {
+  position: relative;
+  z-index: calc(20 - var(--k));
+  grid-area: 1 / 1;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  filter: brightness(calc(1 - var(--k) * 0.2));
+  transform: translateY(calc(var(--k) * 16px)) scale(calc(1 - var(--k) * 0.04));
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.7s var(--ease-saida),
+    filter 0.7s var(--ease-saida);
+}
+
+.carta[data-longe] {
+  visibility: hidden;
+}
+
+.carta:not([data-frente]):hover {
+  filter: brightness(0.95);
+}
+
+/* a orelha: o período de cada crachá de trás, aparecendo embaixo do da frente */
+.orelha {
+  position: absolute;
+  right: 14px;
+  bottom: -1px;
+  padding: 2px 8px 3px;
+  border: 1px solid var(--linha-forte);
+  border-top: 0;
+  background: #050505;
+  color: var(--tx-apoio);
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.16em;
+  transform: translateY(100%);
+  transition:
+    color var(--dur-hover),
+    border-color var(--dur-hover);
+}
+
+.carta:hover .orelha {
+  border-color: var(--linha-cheia);
+  color: var(--tx-titulo);
+}
+
+/* em pé, na proporção de um cartão de verdade: a marca ocupa o que sobra da altura */
+.cartao {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 16px;
+  aspect-ratio: var(--cracha-ar, 3 / 4);
+  padding: 20px 20px 18px;
+  overflow: hidden;
+  border: 1px solid var(--linha-forte);
+  border-radius: 2px;
+  background: #050505;
+  transform: perspective(700px) rotateY(var(--torce, 0deg));
+}
+
+@supports (corner-shape: bevel) {
+  .cartao {
+    border-radius: 16px 2px;
+    corner-shape: bevel;
+  }
+}
+
+/* o brilho segue o ponteiro, como na carta do retrato */
+.cartao::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    200px circle at var(--bx, 50%) var(--by, 30%),
+    rgb(255 255 255 / 14%),
+    transparent 60%
+  );
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.carta[data-frente]:hover .cartao::after {
+  opacity: 1;
+}
+
+.furo {
+  width: 40px;
+  height: 6px;
+  margin: -6px auto 0;
+  border: 1px solid var(--linha-forte);
+  border-radius: 4px;
+}
+
+.foto {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border: 1px solid var(--linha-sutil);
+}
+
+/* a marca por máscara: o arquivo pode ser colorido, o que chega à tela é a silhueta */
+.marca {
+  width: 64%;
+  height: 50%;
+  background: var(--tx-forte);
+  mask: var(--logo) center / contain no-repeat;
+}
+
+.sigla {
+  color: var(--tx-forte);
+  font-size: 34px;
+  letter-spacing: 0.14em;
+}
+
+/* o portador: o nome grande, o cargo embaixo, como em todo crachá */
+.quem {
+  display: grid;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linha-sutil);
+}
+
+.quem strong {
+  font-size: clamp(16px, 2.4vmin, 22px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.quem small {
+  color: var(--tx-apoio);
+  font-size: var(--fs-controle);
+  line-height: 1.5;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* o código de barras corre na largura do cartão, como num crachá impresso */
+.barras {
+  display: flex;
+  gap: 5px;
+  height: 30px;
+}
+
+.trecho {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+}
+
+.trecho i {
+  background: var(--tx-forte);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carta {
+    transition: none;
+  }
+}

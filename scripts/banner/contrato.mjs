@@ -17,12 +17,9 @@ const FATIAS_CARRO = FATIAS.slice(0, 9);
 
 export const ANCORAS_CARRO = ['encosto', 'farol_e', 'farol_d', 'lanterna_e', 'lanterna_d'];
 
-/** `tela_<nome>`: uma tela onde a cena encaixa HTML; não junta nem simplifica, e sai preta (o HTML pinta) */
-export const ehTela = (nome) => /^tela_[a-z]+$/.test(nome);
-
-/** O nome de um material no `.glb` pronto: uma fatia de carro, `textura_<n>` / `neon_<n>` (um por atlas), `cor`, `esmalte`, `aceso` ou `tela_<nome>`. */
+/** O nome de um material no `.glb` pronto: uma fatia de carro, `textura_<n>` / `neon_<n>` (um por atlas), `cor`, `esmalte` ou `aceso`. */
 export function nomeValido(nome) {
-  return FATIAS_CARRO.includes(nome) || ['cor', 'esmalte', 'aceso'].includes(nome) || /^(textura|neon)_\d+$/.test(nome) || ehTela(nome);
+  return FATIAS_CARRO.includes(nome) || ['cor', 'esmalte', 'aceso'].includes(nome) || /^(textura|neon)_\d+$/.test(nome);
 }
 
 const ehTrio = (v) => Array.isArray(v) && v.length === 3 && v.every((n) => Number.isFinite(n));
@@ -36,12 +33,11 @@ export function validarContrato(c) {
   if (!ehTexto(c.id)) erros.push('id: falta');
   if (!['carro', 'cenario', 'personagem'].includes(c.tipo)) erros.push(`tipo: "${c.tipo}" não é carro, cenario nem personagem`);
   if (!ehTexto(c.origem)) erros.push('origem: falta');
-  if (c.destino !== undefined && !ehTexto(c.destino)) erros.push('destino: tem que ser uma pasta');
   if (!['fatias', 'textura', 'cor'].includes(c.modo)) erros.push(`modo: "${c.modo}" não é fatias, textura nem cor`);
 
-  for (const grupo of ['porMaterial', 'porMalha', 'porNo']) {
+  for (const grupo of ['porMaterial', 'porMalha']) {
     for (const [nome, fatia] of Object.entries(c.mapa?.[grupo] ?? {})) {
-      if (!FATIAS.includes(fatia) && !ehTela(fatia)) erros.push(`mapa.${grupo}.${nome}: a fatia "${fatia}" não existe`);
+      if (!FATIAS.includes(fatia)) erros.push(`mapa.${grupo}.${nome}: a fatia "${fatia}" não existe`);
     }
   }
   // no modo cor o que não tem mapa vira `cor` (ou `aceso`, se o material é emissivo)
@@ -94,11 +90,7 @@ export function validarContrato(c) {
   return erros;
 }
 
-/**
- * A fatia de uma primitiva: o nó vale mais que a malha, que vale mais que o material. `null` quando não há
- * mapa. `porNo` casa só nome de nó: no `porMalha` um nome vale para nó e malha, e um modelo pode ter um nó
- * `Object_13` e, noutro nó, uma malha chamada `Object_13` (o Gaming Setup tem).
- */
-export function fatiaDe(c, { material, malha, no }) {
-  return (no !== undefined ? c.mapa?.porNo?.[no] : undefined) ?? c.mapa?.porMalha?.[malha] ?? c.mapa?.porMaterial?.[material] ?? null;
+/** A fatia de uma primitiva: o mapa por malha vale mais que o por material. `null` quando não há mapa. */
+export function fatiaDe(c, { material, malha }) {
+  return c.mapa?.porMalha?.[malha] ?? c.mapa?.porMaterial?.[material] ?? null;
 }

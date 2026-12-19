@@ -53,7 +53,8 @@ componente.
 - o nome de cada tela no cabeçalho fica em `telas` nos dois dicionários, `Record` total. O nome e a
   ocupação ficam em `hero`;
 - o rótulo de cada subseção na lista do cabeçalho é o `nav` da seção, e o título dentro dela é o
-  `titulo`: `nav.projetos` e `projetos.titulo` são os dois "Projetos pessoais".
+  `titulo`: `nav.experiencia` e `experiencia.titulo` são os dois "Carreira", e `nav.projetos` e
+  `projetos.titulo` os dois "Projetos pessoais".
 
 **O número da seção não está no dicionário.** Ele é a posição dela na tela, entregue por prop.
 
@@ -95,21 +96,56 @@ duas listas:
 
 ```json
 "projetos": {
-  "destaques": ["catmaitachi/kittens", "catmaitachi/financeiro"]
+  "destaques": ["catmaitachi/kittens", "catmaitachi/financeiro"],
+  "outros": ["catmaitachi/Scorepad"]
 }
 ```
 
-- **`destaques` é para quem tem site no ar**: cada um vira um canal do setup, rodando ao vivo, na ordem
-  escrita. Um destaque sem o campo *Website* no repositório não vira canal (ver `setup.md`);
-- vazia, a seção diz que nada foi selecionado. No máximo doze, que é o que `api/github` aceita;
+- **`destaques` é para quem tem site no ar**: vira uma aba da sessão, rodando ao vivo, na ordem
+  escrita. **`outros` é para os secundários**, em geral sem site: vira uma gaveta. Um destaque sem o
+  campo *Website* no repositório desce sozinho para o topo das gavetas (ver `secoes.md`);
+- qualquer uma das listas pode ficar vazia, e as duas vazias fazem a seção dizer que nada foi
+  selecionado. Juntas, no máximo doze, que é o que `api/github` aceita por consulta;
 - só os `destaques` têm foto (`api/preview`), e a função recusa qualquer repositório fora dessa lista;
 - `dono/nome`, exatamente como na URL do repositório;
 - **só repositório público aparece.** Um privado é descartado pela função mesmo que o token o
   enxergue, e um renomeado some até a linha ser corrigida;
-- o texto da tela é o do GitHub: a descrição, as linguagens e o campo *Website* do repositório, que
-  vira o link "ver ao vivo". Mudar o que a tela diz é mudar o repositório, sem tocar aqui;
+- o texto do cartão é o do GitHub: a descrição, os tópicos e o campo *Website* do repositório, que
+  vira o link "ver ao vivo". Mudar o que o cartão diz é mudar o repositório, sem tocar aqui;
 - lista vazia é estado previsto: a seção diz que nada foi selecionado ainda e não busca nada;
 - a função aceita até doze por consulta (`TETO`, em `api/github.ts`).
+
+### Adicionar uma experiência
+
+Uma entrada em `experiencia.lista` nos dois dicionários. A lista está em **ordem cronológica**
+(a mais antiga primeiro) e o evento ativo inicial é o mais recente.
+
+```json
+{
+  "key": "empresa-2026-01",
+  "cargo": "Cargo",
+  "org": "Empresa ou projeto",
+  "url": "https://empresa.com",
+  "periodo": "2026.01",
+  "tipo": "emprego",
+  "texto": "Um parágrafo sobre o que o trabalho foi, na primeira pessoa.",
+  "stack": ["Até", "cinco", "itens"],
+  "logo": "empresa"
+}
+```
+
+- `tipo` é `extensao`, `freela` ou `emprego`, que é o trabalho remunerado constante, do estágio à
+  CLT. Os nomes ficam em `experiencia.tipos`, que é `Record` total: uma categoria nova quebra o build
+  até ter nome nos dois idiomas;
+- `periodo` é **ano.mês** e é rótulo, não posição: aparece no crachá, na orelha dos crachás de trás
+  e na linha de cima da ficha ("desde 2026.06");
+- `url` é opcional: com ele, o subtítulo vira link, sublinhado e sem ícone;
+- `texto` é um parágrafo só, contado como a bio, e não repete o nome da empresa, que já está no
+  subtítulo;
+- `logo` é opcional e é uma chave de `LOGOS` (`assets.ts`), com o arquivo em `src/assets/logos/`. Ele
+  é pintado por máscara no canto da ficha, então **pode ser o logo colorido**, desde que o fundo seja
+  transparente: um retângulo de fundo vira um retângulo apagado. Foi o caso do banner da ClinPlaY,
+  que tinha fundo branco e virou `logos/clinplay.svg` sem ele.
 
 ### O Sobre (o Pôster)
 

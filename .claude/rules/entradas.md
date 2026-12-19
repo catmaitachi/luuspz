@@ -6,7 +6,8 @@ paths:
 
 ## Entradas das seções
 
-Como cada seção se apresenta quando vira a ativa, e a decifragem de texto que uma delas usa. A navegação em si está em `navegacao.md`.
+Como cada seção se apresenta quando vira a ativa, e os dois efeitos que dependem disso: o crachá da
+Carreira e a decifragem da bio. A navegação em si está em `navegacao.md`.
 
 ### Cada seção entra de um jeito
 
@@ -19,15 +20,18 @@ volta*).
 | Seção | Entrada | Onde |
 |---|---|---|
 | Sobre | cada bloco chega da profundidade quando aparece na tela (e não quando a seção abre), o líquido dos atributos sobe e as barras do XP e da formação se enchem | `poster/useVisto.ts`, `poster.module.css` |
-| Projetos pessoais | as gerais (o número conta e se enche de luz, a ficha chega linha a linha, um feixe acende o céu do ano), e no setup as telas acendem da profundidade quando a cena aparece | `Gerais.module.css`, `Setup.module.css` |
+| Projetos pessoais | a sessão chega da profundidade, e de novo a janela e a ficha a cada troca de aba; as gavetas chegam uma depois da outra, e o ano de commits se desenha da esquerda quando uma abre | `Projeto.module.css` |
+| Carreira | o maço de crachás chega do fundo depois do bloco (300ms) e o cordão balança | `Cracha.module.css`, `Cracha.tsx` |
 | Música | tudo chega da profundidade: o destaque, depois as capas uma a uma e os retratos por último | `MusicSection.module.css` |
 | Jogos | as capas do deque chegam do fundo, a da frente primeiro (e de novo a cada troca de aba); o boneco do Minecraft chega do fundo **quando aparece na tela** (não quando a seção abre) e faz um gesto sorteado | `GamesSection.module.css`, `Boneco.module.css`, `comportamento.ts` |
 | Filmes | a película chega da profundidade depois do bloco (300ms), e de novo a cada troca de aba | `FilmsSection.module.css` |
+| GitHub | o número grande conta e se enche de luz, a ficha chega linha a linha, um feixe atravessa o céu do ano e o acende, e a nuvem e a lista de linguagens chegam depois | `GithubSection.module.css`, `GithubSection` |
 
 O cartão de projeto anda **72px**, e não é exagero: ele tem 280px de altura, e um pulo de 30px nele
 mal se lê. Distância de entrada acompanha o tamanho do elemento.
 
-**As seções de dado remoto penduram a entrada em `data-ativo`, não no mount**: o atributo aparece quando a seção vira a ativa, o `animation-name`
+**As três seções de dado remoto penduram a entrada em `data-ativo`, não no mount**, e a Carreira
+faz o mesmo: o atributo aparece quando a seção vira a ativa, o `animation-name`
 sai de `none` e a animação recomeça do zero, sem `key` e sem remontar nada. Presas ao mount, elas
 rodavam **uma vez só** — no instante em que a resposta do provedor chegava — e voltar para a seção
 encontrava tudo já montado, que é justamente a diferença entre uma entrada e um efeito de
@@ -64,7 +68,7 @@ Quatro decisões valem para todas, e são o que mantém isso barato e escalável
 em 0,9s (`section.module.css`), e é fácil escrever uma cascata que se some a ele em vez de vir depois
 dele: foi o que aconteceu em Jogos, quando as capas subiam 22px em 0,6s sem atraso nenhum, e a seção
 aparecia **sem entrada nenhuma**. Por isso as cascatas de Jogos e Filmes começam depois de o bloco
-assentar (520ms e 300ms).
+assentar (520ms e 300ms), e o maço da Carreira também espera 300ms.
 
 **E a entrada de Jogos já sumiu uma vez sem ninguém ver.** Quando a grade de recentes virou uma faixa,
 as regras que aplicavam o keyframe miravam a grade e saíram junto com ela. O keyframe continuou
@@ -72,7 +76,7 @@ declarado, o build passou, o console ficou quieto, e a seção passou a aparecer
 Um `@keyframes` que nenhuma regra usa é o sintoma a procurar depois de mexer na estrutura de uma
 seção.
 
-**Quem tem posição escrita pelo JS anima o miolo.** As capas do deque (e, quando existia, o cordão do crachá da Carreira) recebem o
+**Quem tem posição escrita pelo JS anima o miolo.** As capas do deque e o cordão do crachá recebem o
 `transform` (ou o `left`/`top`) de um rAF, e uma animação de entrada no mesmo elemento o apagaria:
 a entrada mora na `.arte` da capa e no `.maco`, dentro do cordão que balança.
 
@@ -125,6 +129,16 @@ shadow DOM, que o CSS do site não alcança, e a pausa passa pela variável que 
 (`--luuspz-signature-estado: paused`). O Início não mora num `.bloco`, então a pausa de
 `section.module.css` também não o alcançaria. A escrita em si é WAAPI, que a variável não pausa:
 quem sai do Início no meio dela a deixa terminar fora de vista.
+
+### O crachá da Carreira só balança quando alguém mexe
+
+O pêndulo do cordão vive no JS, e não num `@keyframes`, porque a entrada, a troca e o arraste somam
+no mesmo movimento: cada um é um chute de velocidade, e a gravidade e o atrito os devolvem ao prumo.
+**O rAF só existe enquanto ele balança**, e para sozinho quando o giro e a velocidade ficam abaixo de
+um fio; fora de cena ninguém chuta, então nada roda. A película de Filmes, ao contrário, anda o tempo
+todo em cena, e o laço dela some com a seção.
+
+A geometria e o resto do comportamento estão em `secoes.md` (*Seção "Carreira"*).
 
 ### A decifragem da bio
 

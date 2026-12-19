@@ -8,6 +8,7 @@ import pinterest from '~/assets/icons/pinterest.svg';
 import dribbble from '~/assets/icons/dribbble.svg';
 import spotify from '~/assets/icons/spotify.svg';
 import steam from '~/assets/icons/steam.svg';
+import clinplay from '~/assets/logos/clinplay.svg';
 import puc from '~/assets/logos/puc.png';
 import senac from '~/assets/logos/senac.png';
 import retrato from '~/assets/retrato.jpg';
@@ -36,7 +37,7 @@ import retrato from '~/assets/retrato.jpg';
  * brancos sobre transparente. Os da Trajetória são pintados por máscara no fundo
  * da ficha, e ali qualquer cor serve: o que aparece é a silhueta.
  */
-export const LOGOS: Record<string, string> = { senac, puc };
+export const LOGOS: Record<string, string> = { senac, puc, clinplay };
 
 export const ICONES: Record<string, string> = {
   github,

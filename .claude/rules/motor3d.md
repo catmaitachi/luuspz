@@ -26,7 +26,7 @@ a luz são de quem monta a cena**: não há céu, `Hora` nem enquadramento aqui.
 | `traco.ts` / `realce.ts` | o passe de traço e hachura (a hachura presa a `ancoraTraco`) e a máscara do modelo apontado |
 | `toon.ts` | `materialAnime`, o contorno e as marcas do traço (`excecao`, `preservaAlfa`, `CINZA_ARTE`) |
 | `arte.ts` / `creditos.ts` | a variante do `?arte=` e `juntar`, `linkSeguro`, `licenca`. Puros |
-| `projetar.ts` | `retanguloDe` (os cantos em clip space viram um retângulo no canvas), `ordenarQuad` e `matrizDoQuad` (a homografia de um retângulo a 4 cantos, como `matrix3d`). Puros |
+| `projetar.ts` | `retanguloDe`: os cantos em clip space viram um retângulo no canvas. Puro |
 
 ### O `Rig`
 
@@ -57,16 +57,6 @@ chama `aoMudar` uma vez na hora e depois só quando algo muda mais de 0,5 px.
 - É a caixa (`Box3`) do objeto, com tudo o que pende dele. A `gltf.scene` do carro leva fachos e sprites
   e sai bem maior que o carro: acompanhe a malha que importa (a tela), e não o modelo inteiro.
 - Parado, não chama sozinho: só depois de um desenho ou de um resize.
-
-### `acompanharTela`: o HTML em perspectiva
-
-`motor.acompanharTela(malha, aoMudar) → cancelar` é o `acompanhar` de uma tela: os 4 vértices da malha
-no mundo, projetados em pixels relativos ao canvas e postos na ordem cima-esquerda, cima-direita,
-baixo-direita, baixo-esquerda (`ordenarQuad`, pelo ângulo em volta do centroide: a ordem dos vértices
-numa malha não é contrato de ninguém); `null` com algum canto atrás da câmera. `matrizDoQuad(largura,
-altura, cantos)` leva uma caixa de HTML (com `transform-origin: 0 0`) a esses cantos. É o que encaixa o
-site e os números nas telas do setup (ver `setup.md`). O tamanho do canvas é guardado no
-`redimensionar`, e não lido a cada quadro.
 
 ### A régua
 

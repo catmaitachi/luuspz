@@ -11,10 +11,11 @@
     "canais  — os canais de contato. `icone` casa com uma chave de ICONES",
     "          (src/content/assets.ts). Canal sem `url` aparece tracejado e apagado.",
     "projetos — os repositórios do GitHub da seção Projetos, escolhidos a dedo, como",
-    "           `dono/nome`. `destaques` são os que têm site no ar: cada um é um canal do",
-    "           setup, na ordem escrita, e são os únicos de que `api/preview` tira foto.",
-    "           Destaque sem site não vira canal. Vazia, a seção diz que nada foi",
-    "           selecionado. No máximo doze (o limite de `api/github`).",
+    "           `dono/nome`. `destaques` são os que têm site no ar: viram as abas da",
+    "           sessão, na ordem escrita, e são os únicos de que `api/preview` tira",
+    "           foto. `outros` são as gavetas embaixo. Destaque sem site desce para o",
+    "           topo das gavetas. As duas vazias, a seção diz que nada foi selecionado.",
+    "           Juntas, no máximo doze (o limite de `api/github`).",
     "logos   — escala óptica por logo de formação. A chave casa com `slot` em",
     "          `formacoes.lista` e com uma chave de LOGOS (src/content/assets.ts)."
   ],
@@ -23,6 +24,8 @@
     { "key": "inicio" },
     { "key": "sobre" },
     { "key": "projetos" },
+    { "key": "experiencia" },
+    { "key": "github" },
     { "key": "musica" },
     { "key": "jogos" },
     { "key": "filmes" },
@@ -33,7 +36,7 @@
   "telas": [
     { "key": "dossie", "partes": ["inicio", "sobre", "contato", "descanso"] },
     { "key": "hobbies", "partes": ["musica", "jogos", "filmes"] },
-    { "key": "trajetoria", "partes": ["projetos"] }
+    { "key": "trajetoria", "partes": ["experiencia", "github", "projetos"] }
   ],
 
   "perfis": {
@@ -52,6 +55,11 @@
       "rotulo": "Letterboxd",
       "url": "https://letterboxd.com/catmaitachi/"
     },
+    "github": {
+      "icone": "github",
+      "rotulo": "GitHub",
+      "url": "https://github.com/catmaitachi"
+    },
     "projetos": {
       "icone": "github",
       "rotulo": "GitHub",
@@ -60,7 +68,8 @@
   },
 
   "projetos": {
-    "destaques": ["catmaitachi/kittens", "catmaitachi/financeiro"]
+    "destaques": ["catmaitachi/kittens", "catmaitachi/financeiro"],
+    "outros": []
   },
 
   "canais": [

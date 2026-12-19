@@ -1,12 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { format, urlExterna } from '~/content';
 import type { Projetos, Repositorio } from '~/data/types';
 import { useArrowKeys } from '~/hooks/useArrowKeys';
 import { useReducedMotion } from '~/hooks/useReducedMotion';
-import { useT } from '~/i18n/useLanguage';
-import { PalcoSetup, type EstadoPalco, type QualTela } from '~/scene/Setup';
+import { useLanguage, useT } from '~/i18n/useLanguage';
 import { qualidade } from '~/scene/qualidade';
-import { EstadoRemoto, type SemDado } from '../EstadoRemoto';
+import { Traco } from '../EstadoRemoto';
 import comum from '../section.module.css';
 import { nomeLegivel } from './nome';
 import styles from './Projeto.module.css';
@@ -154,133 +153,47 @@ function Links({ repo }: { repo: Repositorio }) {
   );
 }
 
-/**
- * A tela 1: o site do projeto rodando, numa caixa de 1280×720 que o `matrix3d` leva ao monitor (é um
- * monitor de verdade, sem `--zoom`). Pausada, a foto do site com o botão de rodar; esperando, o feixe.
- */
-function TelaProjeto({
-  repo,
-  rodando,
-  pausado,
-  aoRodar,
-  focavel,
-}: {
-  repo: Repositorio;
-  rodando: boolean;
-  pausado: boolean;
-  aoRodar(): void;
-  /** no setup, de longe, a tela é para ver: o site e o botão saem da tabulação (o leitor de tela continua lendo) */
-  focavel: boolean;
-}) {
-  const t = useT();
-  const nome = nomeLegivel(repo.nome);
-  const site = urlExterna(repo.site ?? '') ?? '';
-  // a `key` refaz a tela a cada projeto: o site anterior sai, e a espera recomeça
+function Topicos({ lista }: { lista: string[] }) {
+  if (!lista.length) return null;
   return (
-    <div className={`${styles.vista} ${styles.vistaTela}`} key={repo.id}>
-      {rodando ? (
-        <>
-          {/* a espera: um feixe varre a malha de pontos até o site chegar por cima */}
-          <span className={styles.espera}>
-            <span className={styles.feixe} aria-hidden="true" />
-            {t.projetos.carregando}
-          </span>
-          <iframe
-            src={site}
-            tabIndex={focavel ? undefined : -1}
-            title={format(t.a11y.previa, { nome })}
-            // o site é de outro lugar: roda os scripts dele, e nada além
-            sandbox="allow-scripts allow-same-origin allow-popups"
-            // aparece quando chega, por cima da espera; o estado é do nó, como o `hidden` das fotos
-            onLoad={(e) => {
-              e.currentTarget.dataset.pronto = '';
-            }}
-          />
-        </>
-      ) : pausado ? (
-        <>
-          <img
-            src={`api/preview?repo=${encodeURIComponent(repo.id)}`}
-            alt={format(t.a11y.previa, { nome })}
-            // sem a foto, a moldura de 1px volta a aparecer, como em toda imagem da página
-            onError={(e) => {
-              e.currentTarget.hidden = true;
-            }}
-          />
-          <button type="button" className={styles.tocar} onClick={aoRodar} tabIndex={focavel ? undefined : -1}>
-            <span className={styles.seta} aria-hidden="true" />
-            {t.projetos.rodarAoVivo}
-          </button>
-        </>
-      ) : null}
-    </div>
+    <ul className={styles.topicos}>
+      {lista.map((tp) => (
+        <li key={tp}>{tp}</li>
+      ))}
+    </ul>
   );
 }
 
-/**
- * A tela 2: os números do projeto, em texto de verdade. Desenhada para ler no setup, onde a caixa
- * aparece a ~0,6× do tamanho: as medidas são em `cqi` da própria tela (`container-type`), então ela
- * fica igual na caixa de 640×360, no quadro plano e embaixo da cena no retrato.
- */
-function TelaEstatisticas({ repo, janela }: { repo: Repositorio; janela: Janela }) {
-  const t = useT();
-  return (
-    <div className={styles.numeros} key={repo.id}>
-      <div className={styles.topo}>
-        <span className={styles.dono}>{repo.id.split('/')[0]} /</span>
-        {repo.arquivado ? <span className={comum.estado}>{t.projetos.arquivado}</span> : null}
-      </div>
-      <h3 className={styles.nome}>{nomeLegivel(repo.nome)}</h3>
-      {repo.descricao ? <p className={styles.descricao}>{repo.descricao}</p> : null}
-      {repo.linguagens.length ? <Linguagens lista={repo.linguagens} titulo={t.projetos.linguagens} /> : null}
-      <Dados repo={repo} />
-      <div className={styles.atividadeTela}>
-        <span className={styles.rotulo}>{t.projetos.atividade}</span>
-        <CodigoDeBarras datas={repo.datasRecentes} janela={janela} altura={40} meses />
-      </div>
-    </div>
-  );
-}
-
-/** uma tela sem o dado: o estado da busca, ou o vazio, dentro da moldura */
-function TelaSemDado({ estado }: { estado: SemDado }) {
-  return (
-    <EstadoRemoto estado={estado}>
-      <span className={styles.telaVazia} />
-    </EstadoRemoto>
-  );
-}
-
-interface CanaisProps {
-  /** os destaques que voltaram do GitHub com site, na ordem escolhida; vazio enquanto não chegam */
+interface SessaoProps {
+  /** os destaques que voltaram do GitHub com site, na ordem escolhida */
   repos: Repositorio[];
-  janela: Janela | null;
-  /** o estado da busca: sem o dado, as telas mostram o estado, e a cena sobe igual */
-  estado: 'pronto' | SemDado;
-  /** os ids escolhidos como destaque: os canais existem antes da resposta */
-  ids: readonly string[];
   ativo: boolean;
 }
 
 /**
- * Os canais do setup: cada projeto em destaque é um canal, e trocar de canal troca as duas telas
- * juntas (o site rodando e os números dele). Os controles moram embaixo da cena, fora das telas:
- * os passos, a lista dos canais, a barra do site e os botões de ver de perto.
+ * A sessão: os projetos em destaque, **rodando ao vivo** numa janela só, um por
+ * vez, com uma aba para cada.
  *
- * **O site chega rodando**, sem clique, com os três freios de antes: só com a seção em cena; numa
- * máquina que a régua mede abaixo de `NIVEL_MINIMO`, a 30 quadros, ou com movimento reduzido, chega
- * **pausado** (a decisão é tomada uma vez, quando a seção entra); e quem pausa ou roda na mão decide
- * pelo resto da visita.
+ * **O site chega rodando**, sem clique, e por isso há três freios:
  *
- * **Com um canal só não há passos nem lista**, pela regra dos passos de Jogos e da Carreira.
+ * - só existe com a seção em cena. Fora dela a janela fica vazia: nem o site,
+ *   nem a foto, que só é pedida a `api/preview` quando alguém a vê;
+ * - numa máquina que a régua de qualidade mede abaixo de `NIVEL_MINIMO`, ou com
+ *   movimento reduzido, a sessão chega **pausada**: a foto do site, com o botão
+ *   de rodar no meio. A decisão é tomada uma vez, quando a seção entra, e um
+ *   site que já roda não é pausado no meio;
+ * - quem pausa ou roda na mão decide pelo resto da visita.
+ *
+ * **Com um destaque só não há abas**, pela regra dos passos de Jogos e da
+ * Carreira: um controle de um item não diz nada.
+ *
+ * A janela não tem barra de navegador: o estado, o endereço e o botão de pausar
+ * ficam na barra embaixo dela, como a legenda de uma figura.
  */
-export function Canais({ repos, janela, estado, ids, ativo }: CanaisProps) {
+export function Sessao({ repos, ativo }: SessaoProps) {
   const t = useT();
   const reduzido = useReducedMotion();
   const [foco, setFoco] = useState(0);
-  const [perto, setPerto] = useState<QualTela | null>(null);
-  const [palco, setPalco] = useState<{ estado: EstadoPalco; retrato: boolean }>({ estado: 'carregando', retrato: false });
-  const aoEstado = useCallback((estado: EstadoPalco, retrato: boolean) => setPalco({ estado, retrato }), []);
   /** o que quem visita pediu na mão; `null` deixa a decisão com a máquina */
   const [pedido, setPedido] = useState<boolean | null>(null);
   const [aguenta, setAguenta] = useState(true);
@@ -292,94 +205,239 @@ export function Canais({ repos, janela, estado, ids, ativo }: CanaisProps) {
     if (ativo) setAguenta(maquinaAguenta());
   }
 
-  const total = Math.max(1, estado === 'pronto' ? repos.length : ids.length);
-  const indice = Math.min(foco, total - 1);
-  const repo = estado === 'pronto' ? repos[indice] : undefined;
-  const nomes = estado === 'pronto' ? repos.map((r) => nomeLegivel(r.nome)) : ids.map((id) => nomeLegivel(id.split('/')[1] ?? id));
-  const nome = nomes[indice] ?? '';
-  const site = urlExterna(repo?.site ?? '') ?? '';
+  const indice = Math.min(foco, repos.length - 1);
+  const repo = repos[indice];
+  const nome = nomeLegivel(repo.nome);
+  const site = urlExterna(repo.site ?? '') ?? '';
   const rodando = ativo && (pedido ?? (aguenta && !reduzido));
   const pausado = ativo && !rodando;
 
+  const total = repos.length;
   const andar = useCallback((d: number) => setFoco((f) => Math.min(total - 1, Math.max(0, Math.min(f, total - 1) + d))), [total]);
   useArrowKeys(ativo && total > 1, andar);
 
   return (
-    <div className={`${styles.sessao} ${styles.janela}`}>
-      <PalcoSetup
-        ativo={ativo}
-        perto={perto}
-        aoPerto={setPerto}
-        aoEstado={aoEstado}
-        nomes={{ projeto: format(t.a11y.telaProjeto, { nome }), estatisticas: format(t.a11y.telaEstatisticas, { nome }) }}
-        projeto={repo ? <TelaProjeto repo={repo} rodando={rodando} pausado={pausado} aoRodar={() => setPedido(true)} focavel={palco.estado === 'plano' || perto === 'projeto'} /> : <TelaSemDado estado={estado === 'pronto' ? 'vazio' : estado} />}
-        estatisticas={repo && janela ? <TelaEstatisticas repo={repo} janela={janela} /> : <TelaSemDado estado={estado === 'pronto' ? 'vazio' : estado} />}
-      />
-
-      {/* a troca de canal, para o leitor de tela: o nome do projeto que está nas telas */}
-      <p className={comum.oculto} aria-live="polite">
-        {format(t.a11y.canal, { nome })}
-      </p>
-
-      <div className={styles.controles}>
-        {total > 1 ? (
-          <div className={styles.canais}>
-            <button type="button" className={comum.passo} aria-label={t.projetos.anterior} disabled={indice === 0} onClick={() => andar(-1)}>
-              <span className={comum.ponta} data-lado="antes" aria-hidden="true" />
+    <div className={styles.sessao}>
+      {total > 1 ? (
+        <div className={styles.abas} role="group" aria-label={t.a11y.destaques}>
+          {repos.map((r, i) => (
+            <button key={r.id} type="button" className={styles.aba} aria-pressed={i === indice} onClick={() => setFoco(i)}>
+              <span className={styles.num} aria-hidden="true">
+                {posicao(i)}
+              </span>
+              {nomeLegivel(r.nome)}
             </button>
-            <div className={styles.abas} role="group" aria-label={t.a11y.destaques}>
-              {nomes.map((n, i) => (
-                <button key={n} type="button" className={styles.aba} aria-pressed={i === indice} onClick={() => setFoco(i)}>
-                  <span className={styles.num} aria-hidden="true">
-                    {posicao(i)}
-                  </span>
-                  {n}
-                </button>
+          ))}
+        </div>
+      ) : null}
+
+      <figure className={styles.janela}>
+        {/* a `key` refaz a janela a cada projeto: a entrada roda de novo, e o site anterior sai */}
+        <div className={styles.vista} key={repo.id}>
+          {rodando ? (
+            <>
+              {/* a espera: um feixe varre a malha de pontos até o site chegar por cima */}
+              <span className={styles.espera}>
+                <span className={styles.feixe} aria-hidden="true" />
+                {t.projetos.carregando}
+              </span>
+              <iframe
+                src={site}
+                title={format(t.a11y.previa, { nome })}
+                // o site é de outro lugar: roda os scripts dele, e nada além
+                sandbox="allow-scripts allow-same-origin allow-popups"
+                // aparece quando chega, por cima da espera; o estado é do nó, como o `hidden` das fotos
+                onLoad={(e) => {
+                  e.currentTarget.dataset.pronto = '';
+                }}
+              />
+            </>
+          ) : pausado ? (
+            <>
+              <img
+                src={`api/preview?repo=${encodeURIComponent(repo.id)}`}
+                alt={format(t.a11y.previa, { nome })}
+                // sem a foto, a moldura de 1px volta a aparecer, como em toda imagem da página
+                onError={(e) => {
+                  e.currentTarget.hidden = true;
+                }}
+              />
+              <button type="button" className={styles.tocar} onClick={() => setPedido(true)}>
+                <span className={styles.seta} aria-hidden="true" />
+                {t.projetos.rodarAoVivo}
+              </button>
+            </>
+          ) : null}
+        </div>
+
+        <figcaption className={styles.barra}>
+          <span className={styles.estado}>
+            {/* "conectando" até o site chegar: quem troca é o CSS, pelo `data-pronto` do iframe */}
+            {rodando ? <span className={styles.pulso} aria-hidden="true" /> : null}
+            {rodando ? (
+              <>
+                <span className={styles.conectando}>{t.projetos.conectando}</span>
+                <span className={styles.noAr}>{t.projetos.rodando}</span>
+              </>
+            ) : (
+              t.projetos.pausado
+            )}
+          </span>
+          <span className={styles.url}>{enderecoDe(site)}</span>
+          <span className={styles.risco} aria-hidden="true" />
+          <button type="button" className={styles.link} onClick={() => setPedido(!rodando)}>
+            {rodando ? t.projetos.pausar : t.projetos.rodar}
+          </button>
+        </figcaption>
+      </figure>
+
+      <div className={styles.ficha} key={repo.id}>
+        <div className={styles.info}>
+          <div className={styles.topo}>
+            <span className={styles.dono}>{repo.id.split('/')[0]} /</span>
+            {repo.arquivado ? <span className={comum.estado}>{t.projetos.arquivado}</span> : null}
+          </div>
+          <h3 className={styles.nome}>{nome}</h3>
+          {repo.descricao ? <p className={styles.descricao}>{repo.descricao}</p> : null}
+          <Topicos lista={repo.topicos} />
+          <Links repo={repo} />
+        </div>
+        <div className={styles.info}>
+          {repo.linguagens.length ? <Linguagens lista={repo.linguagens} titulo={t.projetos.linguagens} /> : null}
+          <Dados repo={repo} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface GavetaProps {
+  repo: Repositorio;
+  /** os doze meses que o código de barras cobre, iguais para todos */
+  janela: Janela;
+  /** a posição na seção, contando os destaques antes dela */
+  numero: number;
+  /** a posição entre as gavetas: escalona a entrada */
+  ordem: number;
+}
+
+/**
+ * Uma gaveta: um projeto secundário, em geral sem site, numa linha que abre.
+ *
+ * Fechada, a linha diz o número, o nome, a descrição, a linguagem principal e o
+ * ano de commits em miniatura. **Aberta, o retrato do projeto é o ano de
+ * commits**, grande e com os meses riscados, ao lado do texto inteiro, dos
+ * tópicos, das linguagens e dos números. Não há janela nem foto: se a gaveta
+ * tiver site, ele é só mais um link.
+ *
+ * É um `<details>`, e todas têm o mesmo `name`: abrir uma fecha a outra, e o
+ * teclado e o leitor de tela recebem o comportamento do navegador.
+ */
+export function Gaveta({ repo, janela, numero, ordem }: GavetaProps) {
+  const t = useT();
+  const { lang } = useLanguage();
+  // os doze meses da janela, no idioma da página, a partir do mês em que ela começa
+  const meses = useMemo(() => {
+    const curto = new Intl.DateTimeFormat(lang, { month: 'short', timeZone: 'UTC' });
+    const inicio = new Date(janela.de);
+    return Array.from({ length: 12 }, (_, k) =>
+      curto.format(Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth() + k, 1)).replace('.', ''),
+    );
+  }, [lang, janela.de]);
+
+  return (
+    <details className={styles.gaveta} name="projetos" style={{ '--ordem': ordem } as React.CSSProperties}>
+      <summary className={styles.alca}>
+        <span className={styles.num} aria-hidden="true">
+          {posicao(numero)}
+        </span>
+        <h3 className={styles.titulo}>{nomeLegivel(repo.nome)}</h3>
+        <span className={styles.resumo}>{repo.descricao || `github.com/${repo.id}`}</span>
+        <span className={styles.principal}>
+          {repo.linguagens[0]?.nome}
+          {repo.linguagens.length ? <Linguagens lista={repo.linguagens} /> : null}
+        </span>
+        <CodigoDeBarras datas={repo.datasRecentes} janela={janela} altura={18} />
+        <span className={styles.ponta} aria-hidden="true" />
+      </summary>
+
+      <div className={styles.aberto}>
+        <div className={styles.info}>
+          {repo.arquivado ? <span className={comum.estado}>{t.projetos.arquivado}</span> : null}
+          {repo.descricao ? <p className={styles.descricao}>{repo.descricao}</p> : null}
+          <Topicos lista={repo.topicos} />
+          <Links repo={repo} />
+        </div>
+        <div className={styles.retrato}>
+          <span className={styles.rotulo}>{t.projetos.atividade}</span>
+          <div className={styles.ano}>
+            <CodigoDeBarras datas={repo.datasRecentes} janela={janela} altura={46} meses />
+            <div className={styles.meses} aria-hidden="true">
+              {meses.map((m) => (
+                <span key={m}>{m}</span>
               ))}
             </div>
-            <button type="button" className={comum.passo} aria-label={t.projetos.proximo} disabled={indice === total - 1} onClick={() => andar(1)}>
-              <span className={comum.ponta} data-lado="depois" aria-hidden="true" />
-            </button>
           </div>
-        ) : null}
-
-        <div className={styles.barra}>
-          {repo ? (
-            <>
-              <span className={styles.estado}>
-                {/* "conectando" até o site chegar: quem troca é o CSS, pelo `data-pronto` do iframe */}
-                {rodando ? <span className={styles.pulso} aria-hidden="true" /> : null}
-                {rodando ? (
-                  <>
-                    <span className={styles.conectando}>{t.projetos.conectando}</span>
-                    <span className={styles.noAr}>{t.projetos.rodando}</span>
-                  </>
-                ) : (
-                  t.projetos.pausado
-                )}
-              </span>
-              <span className={styles.url}>{enderecoDe(site)}</span>
-              <span className={styles.risco} aria-hidden="true" />
-              <button type="button" className={styles.link} onClick={() => setPedido(!rodando)}>
-                {rodando ? t.projetos.pausar : t.projetos.rodar}
-              </button>
-              <Links repo={repo} />
-            </>
-          ) : (
-            <span className={styles.risco} aria-hidden="true" />
-          )}
-          {/* o clique na tela é o atalho do mouse; o teclado e o leitor de tela chegam por aqui. Só com a
-              cena (sem 3D não há de perto), e no retrato a tela dos números já está plana embaixo dela */}
-          {palco.estado === '3d'
-            ? (['projeto', 'estatisticas'] as const)
-                .filter((q) => !(palco.retrato && q === 'estatisticas'))
-                .map((q) => (
-                  <button key={q} type="button" className={styles.link} onClick={() => setPerto(q)}>
-                    {t.projetos.verDePerto[q]}
-                  </button>
-                ))
-            : null}
+          {repo.linguagens.length ? <Linguagens lista={repo.linguagens} titulo={t.projetos.linguagens} /> : null}
+          <Dados repo={repo} />
         </div>
+      </div>
+    </details>
+  );
+}
+
+/**
+ * A sessão sem o dado: as abas, a janela vazia, a barra e a ficha por chegar,
+ * com as mesmas classes, então a seção não pula quando o GitHub responde.
+ */
+export function SessaoMolde({ abas }: { abas: number }) {
+  return (
+    <div className={styles.sessao}>
+      {abas > 1 ? (
+        <div className={styles.abas}>
+          {Array.from({ length: abas }, (_, i) => (
+            <span key={i} className={styles.aba}>
+              <Traco w="9ch" />
+            </span>
+          ))}
+        </div>
+      ) : null}
+      <div className={styles.janela}>
+        <div className={styles.vista} />
+        <div className={styles.barra}>
+          <Traco w="18ch" />
+          <span className={styles.risco} />
+        </div>
+      </div>
+      <div className={styles.ficha}>
+        <div className={styles.info}>
+          <span className={styles.dono}>
+            <Traco w="10ch" />
+          </span>
+          <span className={styles.nome}>
+            <Traco w="12ch" />
+          </span>
+          <span className={styles.descricao}>
+            <Traco w="36ch" />
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Uma gaveta sem o dado: a linha fechada, com o número que ela vai ter. */
+export function GavetaMolde({ numero }: { numero: number }) {
+  return (
+    <div className={styles.gaveta}>
+      <div className={styles.alca}>
+        <span className={styles.num}>{posicao(numero)}</span>
+        <span className={styles.titulo}>
+          <Traco w="12ch" />
+        </span>
+        <span className={styles.resumo}>
+          <Traco w="30ch" />
+        </span>
       </div>
     </div>
   );

@@ -83,11 +83,6 @@ A cena lê o `.glb` sem conhecer o modelo: os materiais vêm com o **nome da fat
   mapa vira `cor` (fosco), os emissivos viram `aceso`, e o contrato aponta o que é `esmalte` (liso: a
   lataria, as bombas). É o modo do posto, que tem 70 materiais chapados e sai em três primitivas.
 - **`remover`** aceita nome de nó, de malha ou de material, e `*` no fim vale como prefixo.
-- **`mapa.porNo`** casa só nome de nó e vale mais que `porMalha` (que casa nó ou malha): no Gaming
-  Setup um nó e a malha de outro nó se chamam `Object_13`.
-- **`tela_<nome>`** é a fatia de uma tela onde a cena encaixa HTML (o setup da Trajetória): não junta,
-  não simplifica, sai preta e guarda só posição e normal.
-- **`destino`**: a pasta do `.glb` (sem ele, `src/banner/modelos/`); o setup vai para `src/setup/modelos/`.
 - **`palco`** (`carro` ou `posto`, a chave de `PALCO`): o corte do que a câmera não vê (24/11/2026,
   sugestão do Lucas). Depois do `flatten`, cada triângulo vai ao mundo pela matriz de mundo do nó e pelo
   lugar do palco, e sai se fica fora do quadro em **toda** pose de `src/banner/corte.ts` (cada aspecto de

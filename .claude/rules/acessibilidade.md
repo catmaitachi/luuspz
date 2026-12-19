@@ -8,14 +8,14 @@ paths:
 - `aria-label` no nav, no gatilho do menu de opções (`opcoes.abrir`), na régua de qualidade e no grupo de canais — todos vindos de `a11y` no dicionário. **Textos de a11y também passam pelo i18n**,
   nunca literais no componente.
 - `aria-current` no item de seção ativo.
+- Fichas de carreira inativas ficam `inert`: um leitor de tela não deve encontrar quatro empregos
+  empilhados no mesmo lugar.
 - Tabular para um controle que o visitante não consegue ver é perder o foco no meio da tela: o que
   está escondido sai da tabulação (`inert` ou `tabIndex -1`).
 - **Nenhum cartão é um botão.** O cartão de projeto já foi `role="button"` com um link dentro, o que
-  ARIA não permite. Hoje os elementos interativos de Projetos são os controles embaixo do setup: os
-  passos e as abas dos canais (um grupo com `a11y.destaques`, cada aba com `aria-pressed`), os botões
-  de rodar e pausar, os links e os de "ver de perto" e "voltar à mesa". As duas telas são regiões com
-  nome (`a11y.telaProjeto`, `a11y.telaEstatisticas`), o canvas é `role="img"` (`a11y.setup`), e a troca
-  de canal é anunciada num `aria-live` (`a11y.canal`). O número de cada projeto é desenho
+  ARIA não permite. Hoje os elementos interativos de Projetos são as abas da sessão (um grupo com
+  `a11y.destaques`, cada aba com `aria-pressed`), os botões de rodar e pausar, os links, e as gavetas,
+  que são `<details>` e dizem sozinhas se estão abertas. O número de cada projeto é desenho
   (`aria-hidden`). A foto tem o nome do projeto
   como texto alternativo (`a11y.previa`), e o site ao vivo, o mesmo nome como título do iframe.
 - **As capas de Música são links com o nome da faixa e dos artistas** (`aria-label`), porque a
@@ -35,9 +35,14 @@ paths:
   aberto.
 - **O aviso legal do LoL abre por um botão** com `aria-expanded` e `aria-controls`; fechado, o texto
   fica `inert`.
-- **Os passos ficam `disabled` nas pontas e no lugar, nunca escondidos**, em Jogos e nos canais de Projetos:
+- **Os passos ficam `disabled` nas pontas e no lugar, nunca escondidos**, na Carreira e em Jogos:
   um botão que deixa de existir enquanto está focado joga o foco no `body` no meio do gesto. Com um
   item só não há passo nenhum.
+- **O maço de crachás da Carreira é desenho** (`aria-hidden`), como o deque de Jogos: a ficha ao lado
+  diz o tipo, o período, a empresa, o texto e a stack, e trocar é pelas setas ←/→ ou pelos
+  passos. As cartas são botões fora da tabulação, só para o mouse. **O cargo só se vê no crachá**, e
+  por isso a ficha o leva escondido da vista (`.oculto`) no começo do título: sem ele, o leitor de
+  tela ouviria a empresa e nunca o que se fazia nela.
 - **A película de Filmes**: cada quadro é um link com o título, o ano e, nos favoritos, a posição no
   `aria-label`; a segunda cópia da lista (a que fecha a volta) é `aria-hidden` e fora da tabulação. A
   legenda não é `aria-live`, porque troca sozinha a cada poucos segundos, e o foco do teclado traz o

@@ -1226,25 +1226,6 @@ await secao('personagem', async (teste) => {
   });
 });
 
-await secao('fatia tela', async (teste) => {
-  const { nomeValido, validarContrato } = await import('./banner/contrato.mjs');
-  const { readFileSync } = await import('node:fs');
-  teste('tela_projeto e tela_estatisticas são nomes válidos; tela_ não', () => {
-    assert.ok(nomeValido('tela_projeto'));
-    assert.ok(nomeValido('tela_estatisticas'));
-    assert.ok(!nomeValido('tela_'));
-  });
-  teste('porNo casa só o nome do nó, e vale mais que porMalha', async () => {
-    const { fatiaDe } = await import('./banner/contrato.mjs');
-    const c = { mapa: { porNo: { Object_13: 'tela_estatisticas' }, porMalha: { x: 'cor' } } };
-    assert.equal(fatiaDe(c, { material: 'm', malha: 'Object_13', no: 'Object_26' }), null);
-    assert.equal(fatiaDe(c, { material: 'm', malha: 'Object_6', no: 'Object_13' }), 'tela_estatisticas');
-    assert.equal(fatiaDe({ mapa: { porNo: { a: 'tela_projeto' }, porMalha: { a: 'cor' } } }, { material: 'm', malha: 'a', no: 'a' }), 'tela_projeto');
-  });
-  teste('o contrato do gaming-setup é válido', () =>
-    assert.deepEqual(validarContrato(JSON.parse(readFileSync('scripts/banner/contratos/gaming-setup.json', 'utf8'))), []));
-});
-
 await secao('modelos', async (teste) => {
   const { readdirSync, readFileSync, statSync } = await import('node:fs');
   const { criarIO } = await import('./banner-modelos.mjs');
@@ -1258,7 +1239,7 @@ await secao('modelos', async (teste) => {
   teste('há pelo menos um contrato', () => assert.ok(contratos.length > 0));
 
   for (const c of contratos) {
-    const arquivo = `${c.destino ?? 'src/banner/modelos'}/${c.id}.glb`;
+    const arquivo = `src/banner/modelos/${c.id}.glb`;
     teste(`${c.id}: materiais, texturas e orçamento`, async () => {
       const raiz = (await io.read(arquivo)).getRoot();
       const materiais = raiz.listMaterials();
@@ -1280,33 +1261,6 @@ await secao('modelos', async (teste) => {
       assert.ok(statSync(arquivo).size <= c.orcamento.bytes, `${statSync(arquivo).size} bytes`);
       for (const campo of ['titulo', 'autor', 'url', 'licenca']) assert.equal(raiz.getAsset().extras.credito[campo], c.credito[campo]);
     });
-
-    if (c.id === 'gaming-setup') {
-      teste('gaming-setup: as duas telas, sem a cadeira, de frente para +Z', async () => {
-        const raiz = (await io.read(arquivo)).getRoot();
-        for (const nome of ['tela_projeto', 'tela_estatisticas']) {
-          const comTela = raiz.listNodes().flatMap((n) => (n.getMesh()?.listPrimitives() ?? []).map((p) => [n, p]));
-          const achadas = comTela.filter(([, p]) => p.getMaterial()?.getName() === nome);
-          assert.equal(achadas.length, 1, `${nome}: ${achadas.length} primitivas`);
-          const [no, prim] = achadas[0];
-          const pos = prim.getAttribute('POSITION');
-          assert.equal(pos.getCount(), 4, `${nome}: ${pos.getCount()} vértices`);
-          // a normal pelo produto de dois lados, no mundo: o giro do ajuste mora na matriz do nó
-          const m = no.getWorldMatrix();
-          const mundo = ([x, y, z]) => [0, 1, 2].map((k) => m[k] * x + m[4 + k] * y + m[8 + k] * z + m[12 + k]);
-          const [a, b, d] = [0, 1, 2].map((i) => mundo(pos.getElement(i, [])));
-          const u = b.map((v, k) => v - a[k]);
-          const w = d.map((v, k) => v - a[k]);
-          const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
-          const tam = Math.hypot(...n);
-          assert.ok(Math.abs(n[2] / tam) > 0.9, `${nome}: normal ${n.map((v) => (v / tam).toFixed(2))}`);
-        }
-        const tris = raiz.listMeshes().flatMap((m) => m.listPrimitives()).reduce((t, p) => t + p.getIndices().getCount() / 3, 0);
-        assert.ok(tris < 4000, `${tris} triângulos: a cadeira ainda está lá?`);
-        const caixas = raiz.listNodes().filter((n) => n.getMesh()).map((n) => getBounds(n));
-        assert.ok(Math.abs(Math.min(...caixas.map((k) => k.min[1]))) < 0.01, 'o chão não está em y = 0');
-      });
-    }
 
     if (c.tipo !== 'carro') continue;
     teste(`${c.id}: medida, chão e âncoras`, async () => {
@@ -1354,13 +1308,13 @@ await secao('creditos', async (teste) => {
     const l = [a];
     assert.equal(juntar(l, { ...a, titulo: 'outro' }), l);
   });
-  teste('juntar: os contratos de hoje dão seis pacotes', () => {
+  teste('juntar: os contratos de hoje dão cinco pacotes', () => {
     const lista = readdirSync('scripts/banner/contratos')
       .filter((f) => f.endsWith('.json'))
       .map((f) => JSON.parse(readFileSync(`scripts/banner/contratos/${f}`, 'utf8')).credito)
       .filter(Boolean)
       .reduce((l, c) => juntar(l, c), []);
-    assert.equal(lista.length, 6);
+    assert.equal(lista.length, 5);
   });
   teste('linkSeguro: só https', () => {
     assert.equal(linkSeguro('https://x.y'), 'https://x.y');
@@ -1398,100 +1352,11 @@ await secao('projetar', async (teste) => {
     assert.equal(retanguloDe([[0, 0, 1], [0.2, 0.2, -1]], 800, 600), null));
 });
 
-await secao('quad', async (teste) => {
-  const { ordenarQuad, matrizDoQuad } = await carregar('src/motor3d/projetar.ts');
-  const perto = (a, b, eps, msg) => assert.ok(Math.abs(a - b) < eps, `${msg}: ${a} contra ${b}`);
-  /** aplica um matrix3d (16 números, coluna a coluna) a (x, y, 0, 1) e divide por w */
-  const aplicar = (css, [x, y]) => {
-    const m = css.slice('matrix3d('.length, -1).split(',').map(Number);
-    const w = m[3] * x + m[7] * y + m[15];
-    return [(m[0] * x + m[4] * y + m[12]) / w, (m[1] * x + m[5] * y + m[13]) / w];
-  };
-  teste('ordenarQuad: cima-esquerda, cima-direita, baixo-direita, baixo-esquerda', () =>
-    assert.deepEqual(ordenarQuad([[10, 0], [0, 0], [0, 10], [10, 10]]), [[0, 0], [10, 0], [10, 10], [0, 10]]));
-  teste('ordenarQuad: um trapézio girado começa no de menor x + y e segue no sentido horário', () => {
-    const r = ordenarQuad([[95, 70], [12, 2], [100, 18], [0, 55]]);
-    assert.deepEqual(r, [[12, 2], [100, 18], [95, 70], [0, 55]]);
-  });
-  teste('matrizDoQuad: o próprio retângulo dá a identidade', () => {
-    const m = matrizDoQuad(100, 50, [[0, 0], [100, 0], [100, 50], [0, 50]]).slice(9, -1).split(',').map(Number);
-    [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1].forEach((v, i) => perto(m[i], v, 1e-9, `m[${i}]`));
-  });
-  teste('matrizDoQuad: deslocado, só a translação muda', () => {
-    const m = matrizDoQuad(100, 50, [[20, 30], [120, 30], [120, 80], [20, 80]]).slice(9, -1).split(',').map(Number);
-    perto(m[12], 20, 1e-9, 'm41');
-    perto(m[13], 30, 1e-9, 'm42');
-    perto(m[0], 1, 1e-9, 'm11');
-    perto(m[5], 1, 1e-9, 'm22');
-  });
-  teste('matrizDoQuad: num trapézio, cada canto do retângulo vai ao canto alvo', () => {
-    const alvo = [[0, 0], [100, 10], [90, 60], [5, 50]];
-    const css = matrizDoQuad(200, 100, alvo);
-    [[0, 0], [200, 0], [200, 100], [0, 100]].forEach((c, i) => {
-      const [x, y] = aplicar(css, c);
-      perto(x, alvo[i][0], 1e-6, `canto ${i} x`);
-      perto(y, alvo[i][1], 1e-6, `canto ${i} y`);
-    });
-  });
-});
-
-await secao('enquadramento do setup', async (teste) => {
-  const { POSE_APROVADA, poseSetup, posePerto, interpolar, retrato } = await carregar('src/setup/enquadramento.ts');
-  const sub = (a, b) => a.map((v, i) => v - b[i]);
-  const tam = (v) => Math.hypot(...v);
-  const dist = (p) => tam(sub(p.posicao, p.alvo));
-  teste('poseSetup a 1,4 é a pose aprovada', () => assert.deepEqual(poseSetup(1.4), POSE_APROVADA));
-  teste('poseSetup guarda a direção alvo → câmera', () => {
-    for (const a of [0.8, 1, 1.6, 2.4]) {
-      const d0 = sub(POSE_APROVADA.posicao, POSE_APROVADA.alvo);
-      const d = sub(poseSetup(a).posicao, poseSetup(a).alvo);
-      const cos = d.reduce((s, v, i) => s + v * d0[i], 0) / (tam(d) * tam(d0));
-      assert.ok(cos > 0.9999, `aspecto ${a}: cos ${cos}`);
-    }
-  });
-  teste('mais largo não afasta; mais estreito afasta', () => {
-    assert.ok(dist(poseSetup(2)) <= dist(poseSetup(1.4)) + 1e-9);
-    assert.ok(dist(poseSetup(1)) > dist(poseSetup(1.4)));
-  });
-  teste('posePerto: de frente, na normal, olhando o centro', () => {
-    const p = posePerto([1, 2, 3], [0, 0, 1], 0.8, 0.45, 1.6, 44);
-    assert.deepEqual(p.alvo, [1, 2, 3]);
-    assert.deepEqual(sub(p.posicao, p.alvo).slice(0, 2), [0, 0]);
-    assert.ok(p.posicao[2] > 3);
-  });
-  teste('posePerto: uma tela de 0,8 m ocupa ~90% da largura', () => {
-    const fov = 44;
-    const p = posePerto([0, 0, 0], [0, 0, 1], 0.8, 0.45, 1.6, fov);
-    const larguraVista = 2 * dist(p) * Math.tan((fov * Math.PI) / 360) * 1.6;
-    const fracao = 0.8 / larguraVista;
-    assert.ok(fracao > 0.88 && fracao < 0.92, `fração ${fracao}`);
-  });
-  teste('interpolar: as pontas e o meio', () => {
-    const a = { posicao: [0, 0, 0], alvo: [0, 0, -1], fov: 40 };
-    const b = { posicao: [2, 4, 6], alvo: [0, 0, 1], fov: 60 };
-    assert.deepEqual(interpolar(a, b, 0), a);
-    assert.deepEqual(interpolar(a, b, 1), b);
-    assert.deepEqual(interpolar(a, b, 0.5), { posicao: [1, 2, 3], alvo: [0, 0, 0], fov: 50 });
-  });
-  teste('retrato: abaixo de 1', () => {
-    assert.equal(retrato(0.9), true);
-    assert.equal(retrato(1), false);
-  });
-});
-
 await secao('motor3d isolado', async (teste) => {
   const { readdirSync, readFileSync } = await import('node:fs');
   for (const f of readdirSync('src/motor3d').filter((f) => f.endsWith('.ts'))) {
     teste(`${f} não importa o banner`, () =>
       assert.doesNotMatch(readFileSync(`src/motor3d/${f}`, 'utf8'), /from ['"](~\/banner|\.\.\/banner)/));
-  }
-  // a cena do setup só conhece three e o motor: nada de React, banner ou o resto de src/
-  for (const f of readdirSync('src/setup').filter((f) => f.endsWith('.ts'))) {
-    teste(`setup/${f} só importa three e o motor`, () => {
-      for (const [, de] of readFileSync(`src/setup/${f}`, 'utf8').matchAll(/from ['"]([^'"]+)['"]/g)) {
-        assert.ok(/^(three|~\/motor3d\/|\.\/)/.test(de), `importa ${de}`);
-      }
-    });
   }
 });
 

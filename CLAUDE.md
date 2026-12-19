@@ -1,4 +1,4 @@
-# Portfólio — arquitetura e decisões
+# Site pessoal — arquitetura e decisões
 
 Documento vivo. **Atualizar sempre que uma camada, seção ou animação for adicionada/alterada.**
 

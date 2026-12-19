@@ -194,7 +194,7 @@ uma.
 4. **Acabamento**: céus e constelações da nova lista (sem repetir `placement`), entradas por
    visibilidade no Dossiê, `impeccable detect`, React Doctor, acessibilidade, e a documentação:
    `navegacao.md` reescrito, `secoes.md`, `hud.md`, `conteudo.md`, `cena.md`, `responsivo.md`,
-   `entradas.md`, `acessibilidade.md`, `docs/requisitos.md`, `docs/historias.md`, e a frase "cinco
+   `entradas.md`, `acessibilidade.md`, e a frase "cinco
    seções navegáveis por rolagem com snap" no `CLAUDE.md`.
 
 ### Em aberto, para a fase de cada um

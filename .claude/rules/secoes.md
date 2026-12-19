@@ -562,7 +562,8 @@ pôster grande e o rol de títulos); antes era a lista de créditos (ver *Os cr�
   como a bio: sem a `key`, o React perderia o nó de texto que o efeito substituiu.
 - **Sem movimento, a tira não anda**: vira uma faixa que rola de lado, com uma cópia só, e a legenda
   segue o ponteiro e o foco.
-- **Duas abas, Favoritos e Vistos por último**, como antes: os favoritos abrem, com uma lista só não
+- **Duas abas, Vistos por último e Favoritos**: os vistos por último vêm antes e abrem (19/12/2026,
+  a pedido do Lucas); com uma lista só não
   há abas, e trocar de aba refaz a película (`key`). Nos favoritos a legenda diz a posição; nos
   recentes, o dia em que foi visto (`Intl.DateTimeFormat`) e a nota.
 - Sem pôster, o quadro mostra o título dentro da moldura de 1px, que é o espaço reservado de toda

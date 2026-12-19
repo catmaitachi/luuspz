@@ -311,10 +311,10 @@ function Molde({ estado }: { estado: SemDado }) {
       <div className={styles.conteudo}>
         <div className={styles.abas}>
           <span className={styles.aba}>
-            <Traco w="9ch" />
+            <Traco w="15ch" />
           </span>
           <span className={styles.aba}>
-            <Traco w="15ch" />
+            <Traco w="9ch" />
           </span>
         </div>
         <div className={styles.pelicula}>
@@ -342,25 +342,24 @@ function Molde({ estado }: { estado: SemDado }) {
 }
 
 /**
- * Filmes: uma lista escolhida a dedo, e os últimos assistidos.
+ * Filmes: os últimos assistidos, e uma lista escolhida a dedo.
  *
  * O dado vem de `api/letterboxd`, e **não se repete**: um feed de filmes vistos
  * não muda enquanto alguém olha para ele.
  *
- * **Os favoritos vêm antes, e podem não vir.** Eles são uma escolha, e os
- * recentes são um registro: a escolha diz mais sobre quem escreveu a página, e
- * por isso abre a seção. Eles saem do HTML de uma lista do Letterboxd, que não
- * tem RSS, então a função os devolve vazios sem chamar isso de falha (ver
+ * **Os vistos por último vêm antes e abrem a seção**, porque são o que mudou.
+ * **Os favoritos podem não vir:** saem do HTML de uma lista do Letterboxd, que
+ * não tem RSS, então a função os devolve vazios sem chamar isso de falha (ver
  * `dados.md`): sem lista, as abas somem e a seção é só a dos recentes.
  */
 export function FilmsSection({ ativo, indice }: SectionProps) {
   const t = useT();
   const filmes = useRemoto<Filmes>('api/letterboxd', ativo);
-  const [escolhida, setEscolhida] = useState<Aba>('favoritos');
+  const [escolhida, setEscolhida] = useState<Aba>('recentes');
 
   const favoritos = filmes.dados?.favoritos ?? [];
   const recentes = filmes.dados?.recentes ?? [];
-  const abas = (['favoritos', 'recentes'] as const).filter((a) =>
+  const abas = (['recentes', 'favoritos'] as const).filter((a) =>
     a === 'favoritos' ? favoritos.length > 0 : recentes.length > 0,
   );
   const aba = abas.includes(escolhida) ? escolhida : abas[0];

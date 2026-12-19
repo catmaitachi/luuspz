@@ -55,8 +55,8 @@ const M = 32;
 const C = 14;
 /** o passo do céu: 53 semanas cabem entre as margens */
 const P = 15;
-const CEU_Y = 214;
-const H = CEU_Y + 7 * P + 62;
+const CEU_Y = 254;
+const H = CEU_Y + 7 * P + 88;
 
 /** Plex Mono: todo glifo tem 0,6 em de avanço */
 const largura = (texto: string, fs: number, ls: number) => texto.length * (0.6 * fs + ls) - ls;
@@ -174,7 +174,7 @@ function montar(d: Ano | null, tema: Tema, lang: Lang): string {
   );
 
   // a legenda: o que é o céu, e a escala de brilho (as bolinhas são rect, para `<circle` contar só os dias)
-  const yL = CEU_Y + 7 * P + 30;
+  const yL = CEU_Y + 7 * P + 56;
   p.push(`<text class="m" x="${M}" y="${yL}" fill="${tinta}" fill-opacity=".4">${escapar(t.ano)}</text>`);
   const xMais = x1 - largura(t.mais, 9, 2);
   const xBolas = xMais - 10 - 4 * 10;
